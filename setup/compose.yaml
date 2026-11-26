@@ -1,0 +1,15 @@
+# Set-up check only: one MySQL server. The course's own compose.yaml arrives with the sessions.
+name: sbmc-setup
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: shopcentral
+      MYSQL_DATABASE: catalog
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-pshopcentral"]
+      interval: 5s
+      timeout: 3s
+      retries: 20

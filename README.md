@@ -33,6 +33,8 @@ minutes, is in [PLAN.md](PLAN.md).
 
 Maven is not needed: every project carries the Maven wrapper (`./mvnw`).
 
+**Before the first day, follow the [set-up guide](SETUP.md)** and run its check; it takes about 30 minutes.
+
 ## How to use this repository
 
 Each session has its own folder with a guide and a starter project:
