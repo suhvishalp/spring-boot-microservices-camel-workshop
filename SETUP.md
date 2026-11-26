@@ -11,7 +11,7 @@ rather than on it.
 | Tool | Version | Check |
 |---|---|---|
 | JDK | 17 or newer (17, 21 or 25) | `java -version` |
-| Docker Desktop, or another Docker engine with Compose v2 | current | `docker version` and `docker compose version` |
+| A Docker engine with Compose v2: Docker Desktop, or one of the [alternatives](#docker-without-docker-desktop) | current | `docker version` and `docker compose version` |
 | Git | any recent | `git --version` |
 | An IDE | IntelliJ IDEA (Community is enough), or VS Code with the *Extension Pack for Java* | opens a Maven project |
 | An HTTP client | Postman, or the HTTP client built into IntelliJ IDEA, or the *REST Client* extension for VS Code | |
@@ -23,7 +23,45 @@ Maven wrapper (`mvnw`), and the servers run in Docker.
 `javac -version` must both print 17 or newer, and `JAVA_HOME` must point at that JDK.
 
 **Docker.** Give Docker at least **6 GB of memory** and 4 CPUs (Docker Desktop: *Settings → Resources*). From
-Day 4 the system is eight small Java services and four containers. On Windows, use the WSL 2 backend.
+Day 4 the system is eight small Java services and four containers. On Windows, use the WSL 2 backend. If you
+cannot use Docker Desktop, see [Docker without Docker Desktop](#docker-without-docker-desktop).
+
+### Docker without Docker Desktop
+
+Docker Desktop needs a paid subscription in larger companies. The course only needs the `docker` and
+`docker compose` commands and a running engine, so any of these works. Whichever you use, give it at least
+6 GB of memory and 4 CPUs.
+
+| Option | Runs on | Notes |
+|---|---|---|
+| **Colima** | macOS, Linux | Free and light; a command-line tool with no window. |
+| **Rancher Desktop** | Windows, macOS, Linux | Free, with a settings window. Choose the **dockerd (moby)** container engine, not containerd. |
+| **Docker Engine inside WSL 2** | Windows | Install Docker Engine in your WSL 2 Linux distribution and run the course from that Linux shell. |
+| **Podman Desktop** | Windows, macOS, Linux | Works for most of the course with its Docker compatibility switched on, but the guides are not written for it; pick one of the others if you can. |
+
+**Colima on macOS**, with Homebrew:
+
+```bash
+brew install colima docker docker-compose
+mkdir -p ~/.docker/cli-plugins
+ln -sfn "$(brew --prefix)/opt/docker-compose/bin/docker-compose" ~/.docker/cli-plugins/docker-compose
+colima start --cpu 4 --memory 6 --disk 30
+docker version && docker compose version
+```
+
+Start it again with `colima start` after a restart of the machine; `colima status` shows whether it runs.
+
+Some of the course's tests start their own MySQL through Testcontainers, which looks for Docker in its
+default place. With Colima, add these two lines to your shell profile (`~/.zshrc` or `~/.bashrc`) and open a
+new terminal. Start your IDE from that terminal, or set the same two variables in its run configuration.
+
+```bash
+export DOCKER_HOST="unix://${HOME}/.colima/default/docker.sock"
+export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
+```
+
+**Rancher Desktop:** in *Preferences → Container Engine* choose *dockerd (moby)*, and in *Preferences →
+Virtual Machine* set the memory and CPUs. It installs the `docker` and `docker compose` commands itself.
 
 **Machine.** 16 GB of RAM is comfortable; 8 GB works if you close other applications. About 10 GB of free disk.
 
@@ -40,7 +78,7 @@ if there is one:
 | `start.spring.io` | Spring Initializr (Day 1) |
 
 **Behind a proxy:** set it for Maven in `~/.m2/settings.xml` (`<proxies>`), for Docker in *Settings →
-Resources → Proxies*, and for Git with `git config --global http.proxy`. If your company inspects HTTPS
+Resources → Proxies* (Docker Desktop), and for Git with `git config --global http.proxy`. If your company inspects HTTPS
 traffic, its root certificate must be trusted by the JDK (`keytool -importcert` into the JDK's `cacerts`),
 or Maven downloads fail with `PKIX path building failed`.
 
@@ -132,7 +170,9 @@ If it is green there too, the IDE is using the right JDK.
 | `mvnw` stops with `PKIX path building failed` | HTTPS inspection: import your company's root certificate into the JDK's `cacerts`, or ask your IT team. |
 | `mvnw` cannot reach `repo.maven.apache.org` | Proxy not set for Maven: add it to `~/.m2/settings.xml`. |
 | `./mvnw: Permission denied` (macOS, Linux) | `chmod +x mvnw` |
-| `docker: command not found`, or `Cannot connect to the Docker daemon` | Docker is not installed or not started. Start Docker Desktop and wait until it says it is running. |
+| `docker: command not found`, or `Cannot connect to the Docker daemon` | Docker is not installed or not started. Start Docker Desktop (or `colima start`, or Rancher Desktop) and wait until it is running. |
+| `docker: 'compose' is not a docker command` (Colima) | The Compose plugin is not linked: run the `mkdir` and `ln` lines of the Colima set-up again. |
+| A test fails with `Could not find a valid Docker environment` (Colima) | Testcontainers cannot find the engine: set `DOCKER_HOST` and `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE` as shown in the Colima set-up. |
 | `docker compose up` fails with `port is already allocated` or `address already in use` | Something else uses 3306, usually a local MySQL. Stop it, or use another port for the check: `MYSQL_PORT=13306` before both commands (PowerShell: `$env:MYSQL_PORT=13306`). |
 | `docker pull` fails with `toomanyrequests` | Docker Hub's anonymous limit on a shared network: sign in with `docker login` and pull again. |
 | The MySQL test fails with `Communications link failure` | The container is not up yet: run `docker compose ps` and wait for `healthy`, then run the test again. |

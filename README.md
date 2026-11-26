@@ -26,7 +26,7 @@ minutes, is in [PLAN.md](PLAN.md).
 ## What you need
 
 - JDK 17 or newer (the code compiles for 17)
-- Docker Desktop, with 6 GB of memory or more for the later days
+- Docker Desktop or an alternative such as Colima or Rancher Desktop, with 6 GB of memory or more
 - IntelliJ IDEA or VS Code with the Java extensions
 - Postman, or the HTTP client built into your IDE
 - Git
