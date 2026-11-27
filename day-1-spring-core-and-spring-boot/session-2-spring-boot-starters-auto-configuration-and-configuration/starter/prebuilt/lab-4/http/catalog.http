@@ -1,0 +1,23 @@
+### Run the application first (see README.md):  java -jar shopcentral-app/target/shopcentral.jar
+@host = http://localhost:8080
+
+### The stores
+GET {{host}}/api/stores
+
+### One store
+GET {{host}}/api/stores/in
+
+### The categories
+GET {{host}}/api/categories
+
+### Every product
+GET {{host}}/api/products
+
+### The products of a category and the categories below it
+GET {{host}}/api/products?category=fashion
+
+### One product with its variants
+GET {{host}}/api/products/cotton-kurta
+
+### A product that does not exist: 404 as application/problem+json
+GET {{host}}/api/products/no-such-product

@@ -185,6 +185,10 @@ git status
 
 It prints `On branch main` and `nothing to commit, working tree clean`.
 
+Keep the repository, and the copies you work in, **inside your home folder** (for example `Documents`).
+Some Docker engines, Colima among them, share only the home folder with their containers, and MySQL then
+starts without its databases.
+
 Each morning of the course, run `git pull` in this folder before the session starts. Do your lab work in a
 **copy** of the session's `starter/` folder, so that `git pull` never conflicts with your changes.
 
@@ -198,7 +202,8 @@ Pull the images once, on a good connection, so that nobody waits for a download 
 docker pull mysql:8.4
 docker pull redis:7.4-alpine
 docker pull apache/activemq-classic:6.2.0
-docker pull apache/kafka:4.3.1
+docker pull apache/kafka:4.4.0
+docker pull testcontainers/ryuk:0.14.0
 ```
 
 **Check**
@@ -207,7 +212,8 @@ docker pull apache/kafka:4.3.1
 docker image ls
 ```
 
-The list contains `mysql`, `redis`, `apache/activemq-classic` and `apache/kafka`.
+The list contains `mysql`, `redis`, `apache/activemq-classic`, `apache/kafka` and `testcontainers/ryuk`
+(a small helper that the course's tests use to clean up after themselves).
 
 ## Step 8 · The machine check
 
@@ -248,6 +254,25 @@ BUILD SUCCESS
 
 Leave MySQL running for Step 9.
 
+**Then download the course's libraries**, so that the first build on Day 1 does not wait for them. From the
+repository folder (about 3 minutes, a few hundred megabytes):
+
+macOS and Linux:
+
+```bash
+cd day-1-spring-core-and-spring-boot/session-2-spring-boot-starters-auto-configuration-and-configuration/starter
+./mvnw -f prebuilt/warm-up/pom.xml dependency:go-offline
+```
+
+Windows:
+
+```powershell
+cd day-1-spring-core-and-spring-boot\session-2-spring-boot-starters-auto-configuration-and-configuration\starter
+.\mvnw.cmd -f prebuilt\warm-up\pom.xml dependency:go-offline
+```
+
+It ends with `BUILD SUCCESS`.
+
 ## Step 9 · The same check from your IDE
 
 1. Open the `setup` folder in your IDE (**File → Open**, choose the `setup` folder) and wait until it has
@@ -272,7 +297,7 @@ docker compose down -v
 
 - [ ] `java -version` and `javac -version` print 17 or newer
 - [ ] `docker run --rm hello-world` prints `Hello from Docker!`
-- [ ] `docker image ls` shows the four images
+- [ ] `docker image ls` shows the five images
 - [ ] Step 8 ends with `Tests run: 2, Failures: 0` and `BUILD SUCCESS`
 - [ ] Step 9 is green in your IDE
 
@@ -329,6 +354,8 @@ The set-up and the labs download from these hosts. Ask your IT team to confirm t
 | 8 | Maven cannot reach `repo.maven.apache.org` | Proxy not set for Maven: add it to `~/.m2/settings.xml`. |
 | 8 | `port is already allocated` or `address already in use` | Something else uses 3306, usually a local MySQL. Stop it. If you cannot, use another port for the check: run `export MYSQL_PORT=13306` (PowerShell: `$env:MYSQL_PORT=13306`) and then both commands again. |
 | 8 | `Communications link failure` | MySQL is not up yet: run `docker compose ps`, wait for `healthy`, run the test again. |
+| later | The application fails with `Access denied for user … to database 'catalog'` | MySQL started without its set-up script, because the project is outside the folder your Docker engine shares. Move the project into your home folder, then `docker compose down -v` and `docker compose up -d --wait`. |
+| later | A build fails with `Failed to start bean 'httpApiLifecycle'` or `Address already in use` | A `SERVER_PORT` variable is set in that terminal, or another program uses port 8080. Unset the variable, or stop the other program. |
 | 8 | `Could not find a valid Docker environment` (Colima, later in the course) | The two `export` lines of Option C are missing from your shell profile. |
 | 9 | Green in the terminal, red in the IDE | The IDE uses another JDK. IntelliJ IDEA: *File → Project Structure → SDK*, choose 17. VS Code: *Java: Configure Java Runtime*. |
 
