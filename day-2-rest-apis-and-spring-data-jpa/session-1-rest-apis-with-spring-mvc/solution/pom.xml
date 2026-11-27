@@ -26,7 +26,7 @@
     <module>shopcentral-app</module>
   </modules>
 
-  <!-- The versions of the course, set once. See docs/versions.md for why these three belong together. -->
+  <!-- The versions of the course, set once. These three were chosen and tested together. -->
   <properties>
     <java.version>17</java.version>
     <maven.compiler.release>17</maven.compiler.release>
