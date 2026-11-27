@@ -1,0 +1,14 @@
+@host = http://localhost:8080
+
+### The database the application is connected to, and the databases it can see
+GET {{host}}/api/system/database
+
+### Any request: the answer carries an X-Request-Id header
+GET {{host}}/api/stores
+
+### A request that brings its own id gets it back, and it is on the log lines of the request
+POST {{host}}/api/orders
+Content-Type: application/json
+X-Request-Id: checkout-42
+
+{"storeKey": "uk", "email": "sam@example.com", "lines": [{"sku": "BOOK-JAVA-PB", "quantity": 1}]}

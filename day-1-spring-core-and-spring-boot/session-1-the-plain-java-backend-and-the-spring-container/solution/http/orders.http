@@ -1,0 +1,26 @@
+@host = http://localhost:8080
+
+### Place an order: 201 with a Location header
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{
+  "storeKey": "in",
+  "email": "asha@example.com",
+  "lines": [
+    {"sku": "KURTA-M", "quantity": 3},
+    {"sku": "SPEAKER-BLK", "quantity": 1}
+  ]
+}
+
+### The order (the first one of a run is SC-1001)
+GET {{host}}/api/orders/SC-1001
+
+### The order events published so far
+GET {{host}}/api/order-events
+
+### An order without lines: 400
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{"storeKey": "in", "email": "asha@example.com", "lines": []}

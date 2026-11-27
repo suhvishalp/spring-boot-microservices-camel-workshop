@@ -1,0 +1,31 @@
+# The infrastructure of the course. Today: MySQL 8.4, one server with one database per (future) service.
+#
+#   docker compose up -d          start
+#   docker compose down           stop, keep the data
+#   docker compose down -v        stop and delete the data
+#
+# Port 3306 taken on your machine? MYSQL_PORT=13306 docker compose up -d, and start the application with the
+# same MYSQL_PORT.
+name: sbmc
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_USER: ${MYSQL_USER:-shopcentral}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-shopcentral}
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # Scripts here run once, when the data volume is empty.
+      - ./docker/mysql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  mysql-data:
