@@ -1,0 +1,8 @@
+# Active with --spring.profiles.active=dev (or SPRING_PROFILES_ACTIVE=dev). Only what differs from application.yml.
+logging:
+  level:
+    com.shopcentral: DEBUG
+
+shopcentral:
+  feed:
+    file: feeds/northfield.json

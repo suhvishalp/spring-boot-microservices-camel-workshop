@@ -1,0 +1,42 @@
+# Every setting can be overridden from outside: SERVER_PORT=18080, --server.port=18080 or -Dserver.port=18080.
+spring:
+  application:
+    name: shopcentral
+  datasource:
+    # The catalogue's database, from compose.yaml. MYSQL_HOST, MYSQL_PORT, MYSQL_USER and MYSQL_PASSWORD
+    # override the parts; SPRING_DATASOURCE_URL overrides the whole URL.
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/catalog
+    username: ${MYSQL_USER:shopcentral}
+    password: ${MYSQL_PASSWORD:shopcentral}
+  jpa:
+    # No database connection is held while a response is written.
+    open-in-view: false
+  # TODO(lab-4.4): delete these four lines and this comment. Once ApiExceptionHandler extends
+  #                ResponseEntityExceptionHandler, Spring Boot's own handler steps back.
+  mvc:
+    problemdetails:
+      # Spring MVC's own errors (404, 405, 400 for a malformed body) as application/problem+json too.
+      enabled: true
+
+server:
+  port: 8080
+
+logging:
+  pattern:
+    # The request id of shopcentral-starter, in front of every log line of a request.
+    correlation: "[%X{requestId:-}] "
+
+shopcentral:
+  feed:
+    # A supplier feed to import at start-up, for example feeds/northfield.json. Empty: none.
+    file: ""
+  pricing:
+    # The discount chain. Amounts are minor units: 500000 is INR 5,000.00 and 6000 is GBP 60.00.
+    bulk:
+      minimum-quantity: 3
+      percent: 5
+    basket:
+      percent: 10
+      minimum:
+        INR: 500000
+        GBP: 6000
