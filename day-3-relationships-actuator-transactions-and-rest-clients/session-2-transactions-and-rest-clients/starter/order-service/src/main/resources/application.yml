@@ -1,0 +1,67 @@
+# order-service. Every setting can be overridden from outside: ORDER_PORT=18083, --server.port=18083.
+spring:
+  application:
+    name: order-service
+  datasource:
+    # This service's own database, from compose.yaml. MYSQL_HOST, MYSQL_PORT, MYSQL_USER and MYSQL_PASSWORD
+    # override the parts; SPRING_DATASOURCE_URL overrides the whole URL.
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/orders
+    username: ${MYSQL_USER:shopcentral}
+    password: ${MYSQL_PASSWORD:shopcentral}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema. Hibernate only checks at start-up that the entities fit the tables.
+      ddl-auto: validate
+
+server:
+  port: ${ORDER_PORT:8083}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,loggers,mappings
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db,serviceDatabase
+  info:
+    env:
+      enabled: true
+    java:
+      enabled: true
+
+info:
+  app:
+    name: order-service
+    description: Carts, checkout and orders of ShopCentral
+
+logging:
+  pattern:
+    # The request id of shopcentral-starter, in front of every log line of a request.
+    correlation: "[%X{requestId:-}] "
+
+shopcentral:
+  database:
+    # The database this service owns, and no other service touches; the serviceDatabase health indicator
+    # checks the connection against it.
+    name: orders
+  # The services this one calls. CATALOG_PORT and PRICING_PORT move them together with the services
+  # themselves; SHOPCENTRAL_CLIENTS_CATALOG_BASEURL replaces a whole address.
+  clients:
+    catalog:
+      base-url: http://localhost:${CATALOG_PORT:8081}
+    pricing:
+      base-url: http://localhost:${PRICING_PORT:8082}
+    # How long to wait for a connection, and for an answer. The defaults of the HTTP clients are "for ever".
+    connect-timeout: 1s
+    read-timeout: 2s
+  order:
+    # Orders one e-mail address may place within 24 hours.
+    daily-limit: 25
