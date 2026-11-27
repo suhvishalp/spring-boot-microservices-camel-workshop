@@ -1,0 +1,71 @@
+# catalog-service. Every setting can be overridden from outside: CATALOG_PORT=18081, --server.port=18081.
+spring:
+  application:
+    name: catalog-service
+  datasource:
+    # The catalogue's database, from compose.yaml. MYSQL_HOST, MYSQL_PORT, MYSQL_USER and MYSQL_PASSWORD
+    # override the parts; SPRING_DATASOURCE_URL overrides the whole URL.
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/catalog
+    username: ${MYSQL_USER:shopcentral}
+    password: ${MYSQL_PASSWORD:shopcentral}
+  jpa:
+    # No database connection is held while a response is written.
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema. Hibernate only checks at start-up that the entities fit the tables.
+      ddl-auto: validate
+
+server:
+  port: ${CATALOG_PORT:8081}
+
+# Actuator: what the application says about itself, under /actuator. Only "health" is exposed over HTTP unless
+# this list says otherwise; "*" would expose everything, including endpoints that show configuration.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,loggers,mappings,catalog
+  endpoint:
+    health:
+      # Who sees more than UP or DOWN: never (the default), when-authorized, always. "always" is for a laptop.
+      show-details: always
+      show-components: always
+      # /actuator/health/liveness and /actuator/health/readiness, the two questions an orchestrator asks.
+      probes:
+        enabled: true
+      group:
+        # Ready for traffic only when the database is ours and migrated. Liveness stays without the database:
+        # restarting the application does not repair MySQL.
+        readiness:
+          include: readinessState,db,serviceDatabase
+        # A group of our own: /actuator/health/storage
+        storage:
+          include: db,serviceDatabase,diskSpace
+  info:
+    # /actuator/info is empty until contributors are switched on: info.* below, the JVM, the operating system.
+    env:
+      enabled: true
+    java:
+      enabled: true
+    os:
+      enabled: true
+
+# Shown by /actuator/info (management.info.env.enabled), beside "build", which the Maven plugin writes.
+info:
+  app:
+    name: catalog-service
+    description: Stores, categories, products and variants of ShopCentral
+    owner: platform-team
+
+logging:
+  pattern:
+    # The request id of shopcentral-starter, in front of every log line of a request.
+    correlation: "[%X{requestId:-}] "
+
+shopcentral:
+  database:
+    # The database this service owns, and no other service touches; the serviceDatabase health indicator checks the connection against it.
+    name: catalog
+  feed:
+    # A supplier feed to import at start-up, for example feeds/northfield.json. Empty: none.
+    file: ""

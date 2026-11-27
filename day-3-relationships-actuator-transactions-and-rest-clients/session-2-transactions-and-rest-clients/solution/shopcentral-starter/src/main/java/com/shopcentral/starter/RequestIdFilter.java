@@ -1,0 +1,46 @@
+package com.shopcentral.starter;
+
+import java.io.IOException;
+import java.util.regex.Pattern;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.MDC;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+/**
+ * Gives every request an id: the caller's, if it sent a usable one, otherwise a new one. The id is answered in
+ * the same header and put into the logging context as {@code requestId}, so every log line of the request can
+ * show it.
+ */
+public class RequestIdFilter extends OncePerRequestFilter {
+
+    /** The key in the logging context (MDC). */
+    public static final String MDC_KEY = "requestId";
+
+    private static final Pattern USABLE = Pattern.compile("[A-Za-z0-9._-]{1,64}");
+
+    private final String header;
+    private final RequestIdGenerator generator;
+
+    public RequestIdFilter(String header, RequestIdGenerator generator) {
+        this.header = header;
+        this.generator = generator;
+    }
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
+        String given = request.getHeader(header);
+        String requestId = given != null && USABLE.matcher(given).matches() ? given : generator.next();
+        MDC.put(MDC_KEY, requestId);
+        response.setHeader(header, requestId);
+        try {
+            chain.doFilter(request, response);
+        } finally {
+            MDC.remove(MDC_KEY);
+        }
+    }
+}
