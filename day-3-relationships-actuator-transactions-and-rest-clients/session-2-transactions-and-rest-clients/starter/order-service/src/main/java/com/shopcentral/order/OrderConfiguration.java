@@ -1,0 +1,18 @@
+package com.shopcentral.order;
+
+import java.time.Clock;
+
+import com.shopcentral.order.shared.infrastructure.ClientProperties;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@EnableConfigurationProperties({ClientProperties.class, OrderProperties.class})
+public class OrderConfiguration {
+
+    @Bean
+    Clock clock() {
+        return Clock.systemUTC();
+    }
+}

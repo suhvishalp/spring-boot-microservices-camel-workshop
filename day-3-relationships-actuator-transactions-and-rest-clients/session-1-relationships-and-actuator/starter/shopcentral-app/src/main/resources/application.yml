@@ -1,0 +1,48 @@
+# Every setting can be overridden from outside: SERVER_PORT=18080, --server.port=18080 or -Dserver.port=18080.
+spring:
+  application:
+    name: shopcentral
+  datasource:
+    # The catalogue's database, from compose.yaml. MYSQL_HOST, MYSQL_PORT, MYSQL_USER and MYSQL_PASSWORD
+    # override the parts; SPRING_DATASOURCE_URL overrides the whole URL.
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/catalog
+    username: ${MYSQL_USER:shopcentral}
+    password: ${MYSQL_PASSWORD:shopcentral}
+  jpa:
+    # No database connection is held while a response is written.
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema. Hibernate only checks at start-up that the entities fit the tables.
+      ddl-auto: validate
+
+server:
+  port: 8080
+
+# Actuator: what the application says about itself, under /actuator. The dependency is in the POM; nothing is
+# configured yet, so only "health" is exposed over HTTP and it answers with a status and nothing else.
+# TODO(lab-3.2): management.endpoints.web.exposure.include
+# TODO(lab-3.3): management.endpoint.health: show-details, show-components, probes, two groups
+# TODO(lab-3.4): management.info.*, and an info block of our own
+
+logging:
+  pattern:
+    # The request id of shopcentral-starter, in front of every log line of a request.
+    correlation: "[%X{requestId:-}] "
+
+shopcentral:
+  database:
+    # The database this application owns; the serviceDatabase health indicator checks the connection against it.
+    name: catalog
+  feed:
+    # A supplier feed to import at start-up, for example feeds/northfield.json. Empty: none.
+    file: ""
+  pricing:
+    # The discount chain. Amounts are minor units: 500000 is INR 5,000.00 and 6000 is GBP 60.00.
+    bulk:
+      minimum-quantity: 3
+      percent: 5
+    basket:
+      percent: 10
+      minimum:
+        INR: 500000
+        GBP: 6000

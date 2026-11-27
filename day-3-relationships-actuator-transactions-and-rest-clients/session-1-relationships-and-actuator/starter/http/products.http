@@ -1,0 +1,86 @@
+@host = http://localhost:8080
+
+### One page of the collection
+GET {{host}}/api/products?page=0&size=5
+
+### Filtered: published products in fashion and below
+GET {{host}}/api/products?category=fashion&status=PUBLISHED
+
+### Searched by name, in any case
+GET {{host}}/api/products?q=jacket
+
+### Key, name and brand only: a projection
+GET {{host}}/api/products/summaries?status=PUBLISHED
+
+### The variants of a product
+GET {{host}}/api/products/cotton-kurta/variants
+
+### Create: 201 and a Location header
+POST {{host}}/api/products
+Content-Type: application/json
+
+{
+  "key": "desk-lamp",
+  "name": "Desk Lamp",
+  "description": "A dimmable LED desk lamp.",
+  "brand": "Hearth",
+  "categoryKey": "home",
+  "status": "DRAFT"
+}
+
+### Read it
+GET {{host}}/api/products/desk-lamp
+
+### Replace it: 200. Send it twice, the answer is the same
+PUT {{host}}/api/products/desk-lamp
+Content-Type: application/json
+
+{
+  "name": "Desk Lamp Pro",
+  "description": "A dimmable LED desk lamp with a USB port.",
+  "brand": "Hearth",
+  "categoryKey": "home",
+  "status": "PUBLISHED"
+}
+
+### Add a variant to it: 201. The row is in catalog.variants
+POST {{host}}/api/products/desk-lamp/variants
+Content-Type: application/json
+
+{"sku": "DESK-LAMP-BLK", "name": "Black"}
+
+### List it in a second category (the join table product_categories): 200. PUT replaces the whole set
+PUT {{host}}/api/products/desk-lamp/categories
+Content-Type: application/json
+
+{"categoryKeys": ["home", "electronics"]}
+
+### It is found under both
+GET {{host}}/api/products?category=electronics&status=PUBLISHED
+
+### Remove the variant: 204. Orphan removal deletes the row of catalog.variants
+DELETE {{host}}/api/products/desk-lamp/variants/DESK-LAMP-BLK
+
+### Create it again: 409
+POST {{host}}/api/products
+Content-Type: application/json
+
+{"key": "desk-lamp", "name": "Desk Lamp", "brand": "Hearth", "categoryKey": "home", "status": "DRAFT"}
+
+### Delete it: 204. Send it twice, the second answer is 404
+DELETE {{host}}/api/products/desk-lamp
+
+### Validation: 400 with one entry per field
+POST {{host}}/api/products
+Content-Type: application/json
+
+{"key": "Not A Key", "name": "", "brand": "Hearth", "categoryKey": "home"}
+
+### Not JSON: 400, type malformed-body
+POST {{host}}/api/products
+Content-Type: application/json
+
+{ this is not JSON
+
+### A page size that is not allowed: 400
+GET {{host}}/api/products?size=0

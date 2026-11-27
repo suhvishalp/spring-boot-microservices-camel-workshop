@@ -1,0 +1,70 @@
+package com.shopcentral.order.order.application;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+
+import com.shopcentral.order.OrderProperties;
+import com.shopcentral.order.cart.domain.Cart;
+import com.shopcentral.order.cart.domain.CartRepository;
+import com.shopcentral.order.order.domain.Order;
+import com.shopcentral.order.order.domain.OrderAttemptLog;
+import com.shopcentral.order.order.domain.OrderRejectedException;
+import com.shopcentral.order.order.domain.OrderRepository;
+import com.shopcentral.order.order.domain.OrderStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * The one local transaction of placing an order: everything that has to be written, written together or not
+ * at all. It is a bean of its own so that {@code OrderService} calls it <em>through the proxy</em>; a
+ * {@code @Transactional} method called from another method of the same class runs without a transaction.
+ */
+@Service
+public class OrderRecorder {
+
+    private final OrderRepository orders;
+    private final CartRepository carts;
+    private final OrderAttemptLog attempts;
+    private final OrderProperties properties;
+    private final Clock clock;
+
+    public OrderRecorder(OrderRepository orders, CartRepository carts, OrderAttemptLog attempts,
+                         OrderProperties properties, Clock clock) {
+        this.orders = orders;
+        this.carts = carts;
+        this.attempts = attempts;
+        this.properties = properties;
+        this.clock = clock;
+    }
+
+    /**
+     * Stores the order and, when it came from a cart, closes the cart.
+     *
+     * <p>Four writes: the cart, the order number, the order with its lines, the audit trail. Which of them
+     * stand or fall together is decided by the transaction annotations here and on the methods this one calls.
+     *
+     * @param cart the cart the order comes from, or {@code null}
+     */
+    // TODO(lab-1.1) make this method one transaction: @Transactional
+    // TODO(lab-1.2) OrderRejectedException is checked: add the rollback rule that makes it roll back too
+    public Order record(OrderDraft draft, Cart cart) throws OrderRejectedException {
+        Instant now = clock.instant();
+        if (cart != null) {
+            carts.save(cart.checkedOut());      // fails with an optimistic-locking exception if the cart moved on
+        }
+        Order order = new Order(orders.nextOrderNumber(), draft.storeKey(), draft.email(), draft.lines(),
+                draft.subtotal(), draft.discountTotal(), draft.total(), OrderStatus.PLACED, now);
+        orders.save(order);
+
+        // Insert first, count afterwards: two orders placed at the same moment both see each other's row.
+        long placedToday = orders.countByEmailSince(draft.email(), now.minus(Duration.ofHours(24)));
+        if (placedToday > properties.dailyLimit()) {
+            String reason = "More than " + properties.dailyLimit() + " orders in 24 hours for " + draft.email();
+            attempts.record(draft.email(), "REJECTED", reason);
+            throw new OrderRejectedException(reason);
+        }
+        attempts.record(draft.email(), "PLACED", order.orderNumber());
+        return order;
+    }
+}

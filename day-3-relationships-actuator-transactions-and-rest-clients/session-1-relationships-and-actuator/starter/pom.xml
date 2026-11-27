@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- The one parent POM. Spring Boot's parent brings a version for every library Boot knows, tested together,
+       and sensible plugin settings; the modules below inherit all of it and name no versions. -->
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.0</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.shopcentral</groupId>
+  <artifactId>shopcentral-parent</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <name>ShopCentral</name>
+  <description>ShopCentral: the application and its own starter, built together.</description>
+
+  <!-- One ./mvnw verify here builds every module; Maven takes the order from the dependencies between them. -->
+  <modules>
+    <module>shopcentral-starter</module>
+    <module>shopcentral-app</module>
+  </modules>
+
+  <!-- The versions of the course, set once. These three were chosen and tested together. -->
+  <properties>
+    <java.version>17</java.version>
+    <maven.compiler.release>17</maven.compiler.release>
+    <!-- Used from Day 4 (discovery, configuration, gateway, resilience). -->
+    <spring-cloud.version>2026.0.0</spring-cloud.version>
+    <!-- Used on Days 7 and 8. -->
+    <camel-spring-boot.version>4.23.0</camel-spring-boot.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!-- Our own modules, so a module that uses another names no version either. -->
+      <dependency>
+        <groupId>com.shopcentral</groupId>
+        <artifactId>shopcentral-starter</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <!-- Two more bills of materials beside Boot's. Importing them adds no dependency to any module. -->
+      <dependency>
+        <groupId>org.springframework.cloud</groupId>
+        <artifactId>spring-cloud-dependencies</artifactId>
+        <version>${spring-cloud.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.camel.springboot</groupId>
+        <artifactId>camel-spring-boot-bom</artifactId>
+        <version>${camel-spring-boot.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+</project>
