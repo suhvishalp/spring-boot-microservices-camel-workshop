@@ -1,0 +1,22 @@
+[
+  {"key": "cotton-kurta", "name": "Cotton Kurta", "description": "A hand-block-printed cotton kurta with a mandarin collar and side slits.", "brand": "Aarna", "categoryKey": "women", "status": "PUBLISHED",
+   "variants": [{"sku": "KURTA-S", "name": "Size S"}, {"sku": "KURTA-M", "name": "Size M"}, {"sku": "KURTA-L", "name": "Size L"}]},
+  {"key": "silk-scarf", "name": "Silk Scarf", "description": "A square scarf in printed mulberry silk, hand-rolled at the edges.", "brand": "Aarna", "categoryKey": "women", "status": "PUBLISHED",
+   "variants": [{"sku": "SCARF-RED", "name": "Red"}, {"sku": "SCARF-BLU", "name": "Blue"}]},
+  {"key": "linen-shirt", "name": "Linen Shirt", "description": "A relaxed shirt in washed linen with a button-down collar.", "brand": "Northfield", "categoryKey": "men", "status": "PUBLISHED",
+   "variants": [{"sku": "SHIRT-M", "name": "Size M"}, {"sku": "SHIRT-L", "name": "Size L"}]},
+  {"key": "denim-jacket", "name": "Denim Jacket", "description": "A classic trucker jacket in mid-wash denim.", "brand": "Northfield", "categoryKey": "men", "status": "PUBLISHED",
+   "variants": [{"sku": "JACKET-M", "name": "Size M"}, {"sku": "JACKET-L", "name": "Size L"}]},
+  {"key": "rain-jacket", "name": "Rain Jacket", "description": "A packable waterproof jacket. Not on sale yet.", "brand": "Northfield", "categoryKey": "men", "status": "DRAFT",
+   "variants": [{"sku": "RAINCOAT-M", "name": "Size M"}, {"sku": "RAINCOAT-L", "name": "Size L"}]},
+  {"key": "boom-speaker", "name": "Boom Speaker", "description": "A portable Bluetooth speaker with twelve hours of battery.", "brand": "Sonic", "categoryKey": "audio", "status": "PUBLISHED",
+   "variants": [{"sku": "SPEAKER-BLK", "name": "Black"}, {"sku": "SPEAKER-BLU", "name": "Blue"}]},
+  {"key": "studio-headphones", "name": "Studio Headphones", "description": "Closed-back headphones with a detachable cable.", "brand": "Sonic", "categoryKey": "audio", "status": "PUBLISHED",
+   "variants": [{"sku": "HEADPHONES-BLK", "name": "Black"}, {"sku": "HEADPHONES-WHT", "name": "White"}]},
+  {"key": "cast-iron-pan", "name": "Cast Iron Pan", "description": "A pre-seasoned cast iron frying pan that goes from hob to oven.", "brand": "Hearth", "categoryKey": "kitchen", "status": "PUBLISHED",
+   "variants": [{"sku": "PAN-26", "name": "26 cm"}, {"sku": "PAN-30", "name": "30 cm"}]},
+  {"key": "chef-knife", "name": "Chef's Knife", "description": "A 20 cm chef's knife in high-carbon steel.", "brand": "Hearth", "categoryKey": "kitchen", "status": "PUBLISHED",
+   "variants": [{"sku": "KNIFE-20", "name": "20 cm"}]},
+  {"key": "java-handbook", "name": "The Java Handbook", "description": "A practical guide to modern Java, from records to virtual threads.", "brand": "Deepwater Press", "categoryKey": "books", "status": "PUBLISHED",
+   "variants": [{"sku": "BOOK-JAVA-PB", "name": "Paperback"}, {"sku": "BOOK-JAVA-HB", "name": "Hardcover"}]}
+]
