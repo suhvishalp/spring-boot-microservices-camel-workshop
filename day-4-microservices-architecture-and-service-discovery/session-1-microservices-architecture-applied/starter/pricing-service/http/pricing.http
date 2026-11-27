@@ -1,0 +1,33 @@
+@host = http://localhost:8082
+
+### The price of a SKU in a currency
+GET {{host}}/api/pricing/prices/KURTA-M?currency=INR
+
+### The discount rules, in the order of the chain, with their bean names
+GET {{host}}/api/pricing/discount-rules
+
+### A quote: all three discount rules apply, in the order of the chain
+POST {{host}}/api/pricing/quotes
+Content-Type: application/json
+
+{
+  "currencyCode": "INR",
+  "lines": [
+    {"sku": "KURTA-M", "quantity": 3},
+    {"sku": "SPEAKER-BLK", "quantity": 1}
+  ]
+}
+
+### A quote below every threshold: no discount
+POST {{host}}/api/pricing/quotes
+Content-Type: application/json
+
+{
+  "currencyCode": "GBP",
+  "lines": [
+    {"sku": "BOOK-JAVA-PB", "quantity": 1}
+  ]
+}
+
+### Health of pricing-service: the serviceDatabase indicator of shopcentral-starter says "pricing"
+GET {{host}}/actuator/health

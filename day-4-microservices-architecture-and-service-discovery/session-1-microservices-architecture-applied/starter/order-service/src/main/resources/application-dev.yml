@@ -1,0 +1,8 @@
+# Active with --spring.profiles.active=dev. Only what differs from application.yml.
+logging:
+  level:
+    com.shopcentral: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
+    # Transactions: when one begins, joins, suspends, commits and rolls back.
+    org.springframework.orm.jpa.JpaTransactionManager: DEBUG

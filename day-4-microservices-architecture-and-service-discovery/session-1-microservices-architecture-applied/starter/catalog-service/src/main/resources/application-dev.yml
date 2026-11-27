@@ -1,0 +1,11 @@
+# Active with --spring.profiles.active=dev (or SPRING_PROFILES_ACTIVE=dev). Only what differs from application.yml.
+logging:
+  level:
+    com.shopcentral: DEBUG
+    # Every SQL statement Hibernate sends, and the values bound to its parameters.
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
+
+shopcentral:
+  feed:
+    file: feeds/northfield.json
