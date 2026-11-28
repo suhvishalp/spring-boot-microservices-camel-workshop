@@ -1,0 +1,20 @@
+### Start the system first: ./run.sh (Windows: run.cmd). The registry's dashboard is http://localhost:8761/
+@host = http://localhost:8761
+
+### The whole registry, as the services read it (JSON instead of Eureka's default XML)
+GET {{host}}/eureka/apps
+Accept: application/json
+
+### The instances of one service
+GET {{host}}/eureka/apps/CATALOG-SERVICE
+Accept: application/json
+
+### One instance (the id is <service>:<port>)
+GET {{host}}/eureka/apps/CATALOG-SERVICE/catalog-service:8081
+Accept: application/json
+
+### What a heartbeat is: a PUT on the instance. 200 renews the lease; 404 means "I do not know you, register"
+PUT {{host}}/eureka/apps/CATALOG-SERVICE/catalog-service:8081
+
+### Health of the registry itself
+GET {{host}}/actuator/health

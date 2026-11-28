@@ -1,0 +1,78 @@
+# inventory-service. Every setting can be overridden from outside: INVENTORY_PORT=18084, --server.port=18084.
+spring:
+  application:
+    name: inventory-service
+  datasource:
+    # This service's own database, from compose.yaml. MYSQL_HOST, MYSQL_PORT, MYSQL_USER and MYSQL_PASSWORD
+    # override the parts; SPRING_DATASOURCE_URL overrides the whole URL.
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/inventory
+    username: ${MYSQL_USER:shopcentral}
+    password: ${MYSQL_PASSWORD:shopcentral}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema. Hibernate only checks at start-up that the entities fit the tables.
+      ddl-auto: validate
+
+server:
+  port: ${INVENTORY_PORT:8084}
+
+# Service discovery. The service registers itself with the registry under spring.application.name, renews its
+# lease with a heartbeat, and keeps a copy of the registry to find the other services by name.
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:${DISCOVERY_PORT:8761}/eureka/
+    # How often the local copy of the registry is refreshed. Eureka's default: 30.
+    registry-fetch-interval-seconds: 5
+  instance:
+    # On a laptop the machine's own name often does not resolve (VPN, corporate DNS). Every instance says
+    # "localhost"; on real machines leave this out, or set prefer-ip-address.
+    hostname: localhost
+    instance-id: ${spring.application.name}:${server.port}
+    # --- Shortened for a classroom, like the registry's own timings (discovery-server/application.yml).
+    # A heartbeat this often. Eureka's default: 30.
+    lease-renewal-interval-in-seconds: 5
+    # Without a heartbeat for this long, the lease has expired. Eureka's default: 90.
+    lease-expiration-duration-in-seconds: 15
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,loggers,mappings,faults
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db,serviceDatabase
+  info:
+    env:
+      enabled: true
+    java:
+      enabled: true
+
+info:
+  app:
+    name: inventory-service
+    description: Stock and reservations of ShopCentral
+
+logging:
+  pattern:
+    # The request id of shopcentral-starter, in front of every log line of a request.
+    correlation: "[%X{requestId:-}] "
+
+shopcentral:
+  database:
+    # The database this service owns, and no other service touches; the serviceDatabase health indicator
+    # checks the connection against it.
+    name: inventory
+  fault-injection:
+    # A teaching aid, never a production setting. With it, /actuator/faults can make every request of
+    # /api/inventory/** slow or failing while the service runs (D5-S1). Nothing is injected until somebody
+    # asks for it there: the switch is off at every start.
+    enabled: true

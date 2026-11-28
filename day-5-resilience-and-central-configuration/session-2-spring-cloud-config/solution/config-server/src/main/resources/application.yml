@@ -1,0 +1,54 @@
+# config-server. Every setting can be overridden from outside: CONFIG_PORT=18888, --server.port=18888.
+spring:
+  application:
+    name: config-server
+  cloud:
+    config:
+      server:
+        git:
+          # WHERE THE CONFIGURATION IS: a Git repository.
+          #
+          # In the classroom a local one, so that everything works offline. ./config-repo.sh (config-repo.cmd)
+          # makes it from the folder config-repo/ of this project, as the folder local-config-repo/, and
+          # run.sh/run.cmd pass its address as CONFIG_GIT_URI. A file: URI is absolute:
+          #   macOS, Linux   file:///home/asha/shopcentral/local-config-repo
+          #   Windows        file:///C:/Users/asha/shopcentral/local-config-repo     (three slashes, then the drive)
+          # The default below works when the server is started from the project folder.
+          #
+          # Anywhere else a remote one: CONFIG_GIT_URI=https://github.com/<organisation>/<repository>.git
+          # (with CONFIG_GIT_USERNAME and CONFIG_GIT_PASSWORD, a personal access token, when it is private).
+          # The server clones it and fetches before it answers. Nothing else changes.
+          uri: ${CONFIG_GIT_URI:file:./local-config-repo}
+          username: ${CONFIG_GIT_USERNAME:}
+          password: ${CONFIG_GIT_PASSWORD:}
+          # The branch that is served when a client names none.
+          default-label: main
+          # A local repository is read in place, and a commit is served with the next request. For a remote
+          # repository: seconds between two fetches (0: fetch before every answer).
+          refresh-rate: 0
+          # Seconds to wait for a remote repository.
+          timeout: 5
+
+server:
+  port: ${CONFIG_PORT:8888}
+
+# The key for {cipher} values: POST /encrypt and POST /decrypt use it, and the server decrypts with it before
+# it answers a service. It comes from the server's environment, never from a file in a Git repository: whoever
+# has the configuration repository and the key has every secret in it.
+encrypt:
+  key: ${ENCRYPT_KEY:}
+
+logging:
+  level:
+    # A local repository has no remote to fetch from, and the server says so with a WARN for every request
+    # ("Could not merge remote for main remote: null"). With a remote repository, take this line out.
+    org.springframework.cloud.config.server.environment.MultipleJGitEnvironmentRepository: ERROR
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
