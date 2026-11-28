@@ -1,0 +1,17 @@
+# discovery-server. DISCOVERY_PORT=18761 or --server.port=18761 moves it; the services find it through the
+# same variable.
+spring:
+  application:
+    name: discovery-server
+
+server:
+  port: ${DISCOVERY_PORT:8761}
+
+# TODO(lab-1.2) the eureka block: this server stands alone (it neither registers nor fetches), the
+# classroom timings, and self-preservation behind EUREKA_SELF_PRESERVATION
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

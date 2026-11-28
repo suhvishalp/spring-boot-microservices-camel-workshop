@@ -1,0 +1,3 @@
+com.shopcentral.starter.ShopCentralAutoConfiguration
+com.shopcentral.starter.ShopCentralHealthAutoConfiguration
+# TODO(lab-4.3) register ShopCentralClientAutoConfiguration here: without its line Spring Boot never reads the class
