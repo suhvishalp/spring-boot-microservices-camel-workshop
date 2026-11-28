@@ -1,0 +1,14 @@
+# What every service has in its own application.yml to find the config server (see catalog-service). The tests'
+# tiny service reads this file instead of application.yml, which in this module is the server's.
+spring:
+  config:
+    import: optional:configserver:http://localhost:${CONFIG_PORT:8888}
+  cloud:
+    config:
+      fail-fast: true
+      retry:
+        enabled: true
+        max-attempts: 6
+        initial-interval: 1000
+        multiplier: 1.5
+        max-interval: 5000

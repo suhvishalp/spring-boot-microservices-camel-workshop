@@ -1,0 +1,4 @@
+# Scripts keep the line endings their shell needs, whatever the platform of the checkout.
+*.sh  text eol=lf
+mvnw  text eol=lf
+*.cmd text eol=crlf

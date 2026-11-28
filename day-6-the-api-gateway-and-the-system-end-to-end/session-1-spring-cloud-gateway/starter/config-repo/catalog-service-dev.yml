@@ -1,0 +1,4 @@
+# catalog-service with the profile "dev": on top of application-dev.yml.
+shopcentral:
+  feed:
+    file: feeds/northfield.json

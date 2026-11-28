@@ -1,0 +1,62 @@
+# application.yml: for EVERY service. What was written four times, identically, in four application.yml files
+# is written once here. A service's own file (catalog-service.yml, ...) is more specific and wins.
+
+# Service discovery. The service registers itself with the registry under spring.application.name, renews its
+# lease with a heartbeat, and keeps a copy of the registry to find the other services by name.
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:${DISCOVERY_PORT:8761}/eureka/
+    # How often the local copy of the registry is refreshed. Eureka's default: 30.
+    registry-fetch-interval-seconds: 5
+  instance:
+    # On a laptop the machine's own name often does not resolve (VPN, corporate DNS). Every instance says
+    # "localhost"; on real machines leave this out, or set prefer-ip-address.
+    hostname: localhost
+    instance-id: ${spring.application.name}:${server.port}
+    # --- Shortened for a classroom, like the registry's own timings (discovery-server/application.yml).
+    # A heartbeat this often. Eureka's default: 30.
+    lease-renewal-interval-in-seconds: 5
+    # Without a heartbeat for this long, the lease has expired. Eureka's default: 90.
+    lease-expiration-duration-in-seconds: 15
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # What every service shows. A service that shows more names its own list in its own file.
+        # refresh: POST /actuator/refresh makes the service ask the config server again (D5-S2 Lab 4).
+        include: health,info,metrics,loggers,mappings,refresh
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db,serviceDatabase
+  info:
+    env:
+      enabled: true
+    java:
+      enabled: true
+
+logging:
+  pattern:
+    # The request id of shopcentral-starter, in front of every log line of a request.
+    correlation: "[%X{requestId:-}] "
+
+# The database account of the services (one MySQL server, one database per service). MYSQL_USER and
+# MYSQL_PASSWORD in a service's environment still override both.
+spring:
+  datasource:
+    username: ${MYSQL_USER:shopcentral}
+    password: ${MYSQL_PASSWORD:${shopcentral.database.password}}
+
+shopcentral:
+  database:
+    # A SECRET, and therefore not readable here: {cipher} marks a value that was encrypted with the config
+    # server's key (POST /encrypt). The server decrypts it before it answers a service; in this file, and in
+    # every clone of this repository, it stays what you see. The key is not in this repository.
+    password: '{cipher}66058677ac57d0efa715b0fb2e2753d67af28c28fcd6b64c4f8cb65c7be4875f'

@@ -1,0 +1,6 @@
+# pricing-service with the profile "sale": --spring.profiles.active=sale. The profile adds a bean
+# (PricingConfiguration.saleRule) and this file gives it its setting.
+shopcentral:
+  pricing:
+    sale:
+      percent: 20
