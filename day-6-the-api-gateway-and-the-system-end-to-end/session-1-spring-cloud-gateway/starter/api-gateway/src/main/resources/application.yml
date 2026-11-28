@@ -1,0 +1,58 @@
+# api-gateway: the single entry point. What is here is what the gateway has to know before it can ask the
+# config server, and what belongs to its code: the routes. Its settings as an edge (timeouts, what Actuator
+# shows) are in the configuration repository: config-repo/api-gateway.yml.
+spring:
+  application:
+    name: api-gateway
+  config:
+    import: optional:configserver:http://localhost:${CONFIG_PORT:8888}
+  cloud:
+    config:
+      fail-fast: true
+      retry:
+        # Off unless switched on: fail-fast alone gives up after the first refusal.
+        enabled: true
+        max-attempts: 6
+        initial-interval: 1000
+        multiplier: 1.5
+        max-interval: 5000
+
+server:
+  port: ${GATEWAY_PORT:8080}
+
+shopcentral:
+  served-by:
+    # Not the gateway's own X-Served-By: the header of the service that answered is passed through, so a
+    # client still sees which instance it was. (Without this line a client would get the header twice: the
+    # starter's filter adds the gateway's, the forwarded answer carries the service's.)
+    enabled: false
+
+---
+# THE ROUTES, declared in configuration (Lab 1). A route is: an id, where to send the request (uri), when it
+# applies (predicates, all of them must match), and what to do to the request or the answer on the way
+# (filters, Lab 2). Routes are tried from top to bottom; the first whose predicates match takes the request.
+#
+# lb://catalog-service is not an address: "lb" asks the load balancer for an instance of the service of that
+# name in the registry, for every request. No port of any service appears in this file.
+#
+# This document is left out with the profile java-routes: then routes/JavaRoutes declares the same routes in
+# Java (Lab 4).
+spring:
+  config:
+    activate:
+      on-profile: "!java-routes"
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          # TODO(lab-1.1): the four routes on a path: catalog, pricing, inventory, order. Each an id, a uri
+          #  that starts with lb:// and one Path predicate.
+          # TODO(lab-1.3): the route supplier-feed, above catalog: a path AND the method POST.
+          # TODO(lab-1.4): the route catalog-search, above supplier-feed: a path, the method GET AND a query
+          #  parameter q.
+          # TODO(lab-1.5): the route catalog-canary, first of all: a path AND the header X-Canary: true, to an
+          #  address instead of lb://.
+          # TODO(lab-1.6): the route stock, above inventory: GET /api/stock/{sku}, to inventory-service.
+          # TODO(lab-2.1): on the route stock, the filters RewritePath and AddResponseHeader.
+          # TODO(lab-2.2): on the route order, the filter RemoveRequestHeader.
+          routes: []
