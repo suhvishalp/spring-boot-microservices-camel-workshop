@@ -1,0 +1,15 @@
+@host = http://localhost:8081
+
+### A supplier's feed: 200 with a report; the fourth item is rejected in the report, not with an HTTP error
+POST {{host}}/api/supplier-feeds/northfield
+Content-Type: application/json
+
+[
+  {"productKey": "linen-shirt", "name": "Linen Shirt", "brand": "Northfield", "categoryKey": "men", "sku": "SHIRT-XL", "variantName": "Size XL"},
+  {"productKey": "wool-jumper", "name": "Wool Jumper", "brand": "Northfield", "categoryKey": "men", "sku": "JUMPER-M", "variantName": "Size M"},
+  {"productKey": "wool-jumper", "name": "Wool Jumper", "brand": "Northfield", "categoryKey": "men", "sku": "JUMPER-L", "variantName": "Size L"},
+  {"productKey": "garden-chair", "name": "Garden Chair", "brand": "Northfield", "categoryKey": "garden", "sku": "CHAIR-1", "variantName": "Oak"}
+]
+
+### What the feed created: a draft product with two variants
+GET {{host}}/api/products/wool-jumper
