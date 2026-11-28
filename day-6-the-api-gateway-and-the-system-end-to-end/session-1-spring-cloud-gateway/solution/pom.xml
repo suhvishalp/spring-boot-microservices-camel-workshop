@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- The one parent POM. Spring Boot's parent brings a version for every library Boot knows, tested together,
+       and sensible plugin settings; the modules below inherit all of it and name no versions. -->
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.0</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.shopcentral</groupId>
+  <artifactId>shopcentral-parent</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <name>ShopCentral</name>
+  <description>ShopCentral: the services, their shared starter and the test support, built together.</description>
+
+  <!-- One ./mvnw verify here builds every module; Maven takes the order from the dependencies between them. -->
+  <modules>
+    <module>shopcentral-starter</module>
+    <module>shopcentral-testing</module>
+    <module>config-server</module>
+    <module>discovery-server</module>
+    <module>catalog-service</module>
+    <module>pricing-service</module>
+    <module>inventory-service</module>
+    <module>order-service</module>
+    <module>api-gateway</module>
+  </modules>
+
+  <!-- The versions of the course, set once. These three were chosen and tested together. -->
+  <properties>
+    <java.version>17</java.version>
+    <maven.compiler.release>17</maven.compiler.release>
+    <!-- Used from D4-S2 (discovery, load balancing, Feign), then configuration, gateway, resilience. -->
+    <spring-cloud.version>2026.0.0</spring-cloud.version>
+    <!-- Used on Days 7 and 8. -->
+    <camel-spring-boot.version>4.23.0</camel-spring-boot.version>
+    <!-- Tests only: the stand-in for another service. Not managed by Spring Boot. -->
+    <wiremock.version>3.13.2</wiremock.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!-- Our own modules, so a module that uses another names no version either. -->
+      <dependency>
+        <groupId>com.shopcentral</groupId>
+        <artifactId>shopcentral-starter</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.shopcentral</groupId>
+        <artifactId>shopcentral-testing</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.wiremock</groupId>
+        <artifactId>wiremock-standalone</artifactId>
+        <version>${wiremock.version}</version>
+      </dependency>
+      <!-- Two more bills of materials beside Boot's. Importing them adds no dependency to any module. -->
+      <dependency>
+        <groupId>org.springframework.cloud</groupId>
+        <artifactId>spring-cloud-dependencies</artifactId>
+        <version>${spring-cloud.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.camel.springboot</groupId>
+        <artifactId>camel-spring-boot-bom</artifactId>
+        <version>${camel-spring-boot.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+  <profiles>
+    <!-- Testcontainers looks for Docker at /var/run/docker.sock, where Docker Desktop and Linux have it. Colima
+         keeps its socket in the user's home. This profile switches itself on when that socket exists and tells
+         the test JVM of every module where Docker is, so ./mvnw verify works without exporting anything:
+           DOCKER_HOST                              where the tests reach Docker
+           TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE    where Ryuk, Testcontainers' clean-up container, finds it
+         With Docker Desktop the file does not exist and nothing is set. To run a test from an IDE on Colima,
+         set the same two variables in the run configuration. -->
+    <profile>
+      <id>colima</id>
+      <activation>
+        <file>
+          <exists>${user.home}/.colima/default/docker.sock</exists>
+        </file>
+      </activation>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <environmentVariables>
+                <DOCKER_HOST>unix://${user.home}/.colima/default/docker.sock</DOCKER_HOST>
+                <TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE>/var/run/docker.sock</TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE>
+              </environmentVariables>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+</project>

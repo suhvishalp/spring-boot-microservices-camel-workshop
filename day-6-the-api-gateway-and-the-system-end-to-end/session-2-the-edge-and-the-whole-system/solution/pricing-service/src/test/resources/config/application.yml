@@ -1,0 +1,14 @@
+# For every test of this module. No config server runs during ./mvnw verify: the client is switched off and
+# the same files are read straight from the folder config-repo/, in the order the server would serve them
+# (the later one wins). So the tests run on the configuration the services really get.
+spring:
+  cloud:
+    config:
+      enabled: false
+  config:
+    import:
+      - file:../config-repo/application.yml
+      - file:../config-repo/pricing-service.yml
+      - classpath:without-a-config-server.yml
+      # RefreshScopeTest writes this file, to have something that changes while the service runs.
+      - optional:file:./target/refresh-test.yml

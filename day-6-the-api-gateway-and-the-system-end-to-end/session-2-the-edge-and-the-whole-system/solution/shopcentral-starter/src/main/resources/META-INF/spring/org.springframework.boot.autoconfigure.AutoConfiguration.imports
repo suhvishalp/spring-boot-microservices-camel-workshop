@@ -1,0 +1,4 @@
+com.shopcentral.starter.ShopCentralAutoConfiguration
+com.shopcentral.starter.ShopCentralHealthAutoConfiguration
+com.shopcentral.starter.ShopCentralClientAutoConfiguration
+com.shopcentral.starter.ShopCentralFeignAutoConfiguration

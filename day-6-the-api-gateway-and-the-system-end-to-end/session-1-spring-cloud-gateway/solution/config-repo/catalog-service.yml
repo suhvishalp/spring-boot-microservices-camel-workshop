@@ -1,0 +1,27 @@
+# catalog-service: what only this service needs. More specific than application.yml, so what is in both is
+# taken from here.
+management:
+  endpoints:
+    web:
+      exposure:
+        # The shared list, and this service's own endpoint (/actuator/catalog, D3-S1).
+        include: health,info,metrics,loggers,mappings,refresh,catalog
+  endpoint:
+    health:
+      group:
+        storage:
+          include: db,serviceDatabase,diskSpace
+  info:
+    os:
+      enabled: true
+
+info:
+  app:
+    name: catalog-service
+    description: Stores, categories, products and variants of ShopCentral
+    owner: platform-team
+
+shopcentral:
+  feed:
+    # A supplier feed file to import at start-up; empty for none. The dev profile names one.
+    file: ""

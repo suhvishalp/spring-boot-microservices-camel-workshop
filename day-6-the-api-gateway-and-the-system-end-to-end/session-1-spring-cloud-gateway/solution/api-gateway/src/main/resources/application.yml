@@ -1,0 +1,112 @@
+# api-gateway: the single entry point. What is here is what the gateway has to know before it can ask the
+# config server, and what belongs to its code: the routes. Its settings as an edge (timeouts, what Actuator
+# shows) are in the configuration repository: config-repo/api-gateway.yml.
+spring:
+  application:
+    name: api-gateway
+  config:
+    import: optional:configserver:http://localhost:${CONFIG_PORT:8888}
+  cloud:
+    config:
+      fail-fast: true
+      retry:
+        # Off unless switched on: fail-fast alone gives up after the first refusal.
+        enabled: true
+        max-attempts: 6
+        initial-interval: 1000
+        multiplier: 1.5
+        max-interval: 5000
+
+server:
+  port: ${GATEWAY_PORT:8080}
+
+shopcentral:
+  served-by:
+    # Not the gateway's own X-Served-By: the header of the service that answered is passed through, so a
+    # client still sees which instance it was.
+    enabled: false
+
+---
+# THE ROUTES, declared in configuration (D6-S1 Lab 1). A route is: an id, where to send the request (uri), when
+# it applies (predicates, all of them must match), and what to do to the request or the answer on the way
+# (filters, Lab 2). Routes are tried from top to bottom; the first whose predicates match takes the request.
+#
+# lb://catalog-service is not an address: "lb" asks the load balancer for an instance of the service of that
+# name in the registry, for every request (D4-S2). No port of any service appears in this file.
+#
+# This document is left out with the profile java-routes: then routes/JavaRoutes declares the same routes in
+# Java (Lab 4).
+spring:
+  config:
+    activate:
+      on-profile: "!java-routes"
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            # A predicate on a HEADER. A tester who sends X-Canary: true gets the second catalogue instance
+            # (second-catalog.sh), by its address: this is the one route that does not ask the registry.
+            - id: catalog-canary
+              uri: http://localhost:${CATALOG2_PORT:8091}
+              predicates:
+                - Path=/api/products/**
+                - Header=X-Canary, true
+              filters:
+                - AddResponseHeader=X-Gateway-Route, catalog-canary
+
+            # A predicate on a QUERY parameter: a search (GET /api/products?q=lamp) is a route of its own. It
+            # goes to the catalogue today; the day a search service exists, only the uri changes.
+            - id: catalog-search
+              uri: lb://catalog-service
+              predicates:
+                - Path=/api/products
+                - Method=GET
+                - Query=q
+              filters:
+                - AddResponseHeader=X-Gateway-Route, catalog-search
+
+            # A predicate on the METHOD: supplier feeds can be sent in, and nothing else. A GET here matches no
+            # route and is a 404 at the gateway; catalog-service is never asked.
+            - id: supplier-feed
+              uri: lb://catalog-service
+              predicates:
+                - Path=/api/supplier-feeds/**
+                - Method=POST
+
+            # Predicates on the PATH: several patterns, any of them.
+            - id: catalog
+              uri: lb://catalog-service
+              predicates:
+                - Path=/api/stores/**, /api/categories/**, /api/products/**, /api/variants/**
+
+            - id: pricing
+              uri: lb://pricing-service
+              predicates:
+                - Path=/api/pricing/**
+
+            # A filter that REWRITES THE PATH (Lab 2): the public API says /api/stock/{sku}, the service says
+            # /api/inventory/stock/{sku}. The client never learns the service's own path. ($\{sku}: the
+            # backslash keeps Spring from reading ${sku} as a property placeholder.)
+            - id: stock
+              uri: lb://inventory-service
+              predicates:
+                - Path=/api/stock/{sku}
+                - Method=GET
+              filters:
+                - RewritePath=/api/stock/(?<sku>.*), /api/inventory/stock/$\{sku}
+                - AddResponseHeader=X-Gateway-Route, stock
+
+            - id: inventory
+              uri: lb://inventory-service
+              predicates:
+                - Path=/api/inventory/**
+
+            # A filter on a request HEADER (Lab 2): X-Fail-At-Step is order-service's teaching aid (D4-S1).
+            # The edge takes it off: nobody outside may tell a checkout to fail.
+            - id: order
+              uri: lb://order-service
+              predicates:
+                - Path=/api/orders/**, /api/order-events/**, /api/order-attempts/**, /api/carts/**, /api/diagnostics/**
+              filters:
+                - RemoveRequestHeader=X-Fail-At-Step

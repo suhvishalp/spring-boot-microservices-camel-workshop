@@ -1,0 +1,22 @@
+# api-gateway: what only the gateway needs. Its routes are not here: they belong to its code
+# (api-gateway/src/main/resources/application.yml, or routes/JavaRoutes).
+management:
+  endpoint:
+    health:
+      group:
+        readiness:
+          # The shared file names the database checks every service has. The gateway has no database.
+          include: readinessState
+
+info:
+  app:
+    name: api-gateway
+    description: The single entry point of ShopCentral
+
+shopcentral:
+  gateway:
+    # How long the gateway waits for a connection to a service, and for its answer. The read timeout is longer
+    # than any service's patience with the services it calls: a checkout against a slow inventory-service takes
+    # order-service about nine seconds (D5-S1), and the gateway must not give up before order-service does.
+    connect-timeout: 1s
+    read-timeout: 15s

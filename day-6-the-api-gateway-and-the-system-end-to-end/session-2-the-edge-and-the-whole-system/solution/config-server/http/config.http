@@ -1,0 +1,58 @@
+### D5-S2: the config server. Start the system first: ./run.sh (Windows: run.cmd).
+@host = http://localhost:8888
+@pricing = http://localhost:8082
+@order = http://localhost:8083
+
+### Lab 1. What pricing-service is sent at start-up: its own file on top of the shared one, and the commit
+GET {{host}}/pricing-service/default
+
+### With a profile: pricing-service-sale.yml on top
+GET {{host}}/pricing-service/sale
+
+### catalog-service with the profile dev: four files, the most specific first
+GET {{host}}/catalog-service/dev
+
+### What every service gets: application.yml alone
+GET {{host}}/application/default
+
+### The same, merged into one YAML document: /{label}/{application}-{profile}.yml
+GET {{host}}/main/order-service-default.yml
+
+### Health: can the repository be read
+GET {{host}}/actuator/health
+
+### Lab 3. Encrypt a value with the server's key; put the answer into a file as '{cipher}<answer>'
+POST {{host}}/encrypt
+Content-Type: text/plain
+
+a-new-secret
+
+### ... and back (paste the answer of the request above as the body)
+POST {{host}}/decrypt
+Content-Type: text/plain
+
+66058677ac57d0efa715b0fb2e2753d67af28c28fcd6b64c4f8cb65c7be4875f
+
+### The database password is {cipher}... in local-config-repo/application.yml, and readable here: the server
+### decrypted it. Look for shopcentral.database.password
+GET {{host}}/order-service/default
+
+### Lab 4. The bulk discount as pricing-service uses it now: "5% off a line of 3 or more"
+GET {{pricing}}/api/pricing/discount-rules
+
+### Now change "percent: 5" to 8 under bulk: in local-config-repo/pricing-service.yml and commit:
+###   cd local-config-repo && git commit -am "Bulk discount 8%"
+### The server serves it at once (shopcentral.pricing.bulk.percent, and a new version) ...
+GET {{host}}/pricing-service/default
+
+### ... pricing-service still says 5%: it has not asked again ...
+GET {{pricing}}/api/pricing/discount-rules
+
+### ... until it is told to: the answer lists the keys that changed
+POST {{pricing}}/actuator/refresh
+
+### "8% off a line of 3 or more", without a restart
+GET {{pricing}}/api/pricing/discount-rules
+
+### The same for order-service after changing when-inventory-is-unavailable to refuse in order-service.yml
+POST {{order}}/actuator/refresh
