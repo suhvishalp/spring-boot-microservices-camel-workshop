@@ -1,0 +1,2158 @@
+{
+  "info": {
+    "name": "ShopCentral",
+    "description": "The ShopCentral API. It grows with the course: one folder per part of the system. Run the folder \"Products\" from top to bottom; it creates, replaces and deletes its own product.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "catalogUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "pricingUrl",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "orderUrl",
+      "value": "http://localhost:8083"
+    },
+    {
+      "key": "productKey",
+      "value": "desk-lamp"
+    },
+    {
+      "key": "orderNumber",
+      "value": "SC-1001"
+    },
+    {
+      "key": "cartId",
+      "value": ""
+    },
+    {
+      "key": "cartVersion",
+      "value": "0"
+    },
+    {
+      "key": "inventoryUrl",
+      "value": "http://localhost:8084"
+    },
+    {
+      "key": "reservationId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "catalog-service",
+      "item": [
+        {
+          "name": "Catalog",
+          "item": [
+            {
+              "name": "Stores",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/api/stores",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "stores"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "One store",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/api/stores/in",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "stores",
+                    "in"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Categories",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/api/categories",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "categories"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A variant by its SKU",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/api/variants/KURTA-M",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "variants",
+                    "KURTA-M"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Products",
+          "item": [
+            {
+              "name": "A page of products",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/api/products?page=0&size=5",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "5"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('is a page', () => pm.expect(pm.response.json()).to.have.keys('items', 'page', 'size', 'totalItems', 'totalPages'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Published products in fashion",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/api/products?category=fashion&status=PUBLISHED",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products"
+                  ],
+                  "query": [
+                    {
+                      "key": "category",
+                      "value": "fashion"
+                    },
+                    {
+                      "key": "status",
+                      "value": "PUBLISHED"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Search by name",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/api/products?q=jacket",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "jacket"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('finds the jackets', () => pm.expect(pm.response.json().items.map(p => p.key)).to.include('denim-jacket'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Summaries (a projection)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/api/products/summaries?status=PUBLISHED",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "summaries"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "PUBLISHED"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('three fields each', () => pm.expect(pm.response.json()[0]).to.have.keys('key', 'name', 'brand'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Variants of a product",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/api/products/cotton-kurta/variants",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "cotton-kurta",
+                    "variants"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Create a product",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{catalogUrl}}/api/products",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{productKey}}\",\n  \"name\": \"Desk Lamp\",\n  \"description\": \"A dimmable LED desk lamp.\",\n  \"brand\": \"Hearth\",\n  \"categoryKey\": \"home\",\n  \"status\": \"DRAFT\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                      "pm.test('Location points at the product', () => pm.expect(pm.response.headers.get('Location')).to.eql('/api/products/' + pm.collectionVariables.get('productKey')));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Read the product",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/api/products/{{productKey}}",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{productKey}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Replace the product",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{catalogUrl}}/api/products/{{productKey}}",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{productKey}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Desk Lamp Pro\",\n  \"description\": \"A dimmable LED desk lamp with a USB port.\",\n  \"brand\": \"Hearth\",\n  \"categoryKey\": \"home\",\n  \"status\": \"PUBLISHED\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('is published now', () => pm.expect(pm.response.json().status).to.eql('PUBLISHED'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Add a variant",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{catalogUrl}}/api/products/{{productKey}}/variants",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{productKey}}",
+                    "variants"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"sku\": \"DESK-LAMP-BLK\",\n  \"name\": \"Black\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                      "pm.test('the product has the variant', () => pm.expect(pm.response.json().variants.map(v => v.sku)).to.eql(['DESK-LAMP-BLK']));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "List it in two categories",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{catalogUrl}}/api/products/{{productKey}}/categories",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{productKey}}",
+                    "categories"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"categoryKeys\": [\"home\", \"electronics\"]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Remove the variant",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/api/products/{{productKey}}/variants/DESK-LAMP-BLK",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{productKey}}",
+                    "variants",
+                    "DESK-LAMP-BLK"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 204', () => pm.response.to.have.status(204));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Create it again: 409",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{catalogUrl}}/api/products",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{productKey}}\",\n  \"name\": \"Desk Lamp\",\n  \"description\": \"A dimmable LED desk lamp.\",\n  \"brand\": \"Hearth\",\n  \"categoryKey\": \"home\",\n  \"status\": \"DRAFT\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 409', () => pm.response.to.have.status(409));",
+                      "pm.test('is a problem document of type conflict', () => {",
+                      "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                      "  pm.expect(pm.response.json().type).to.eql('https://api.shopcentral.example/problems/conflict');",
+                      "  pm.expect(pm.response.json().requestId).to.be.a('string');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Delete the product",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/api/products/{{productKey}}",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{productKey}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 204', () => pm.response.to.have.status(204));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Delete it again: 404",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/api/products/{{productKey}}",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{productKey}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 404', () => pm.response.to.have.status(404));",
+                      "pm.test('is a problem document of type not-found', () => {",
+                      "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                      "  pm.expect(pm.response.json().type).to.eql('https://api.shopcentral.example/problems/not-found');",
+                      "  pm.expect(pm.response.json().requestId).to.be.a('string');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Invalid product: 400",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{catalogUrl}}/api/products",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"Not A Key\",\n  \"name\": \"\",\n  \"brand\": \"Hearth\",\n  \"categoryKey\": \"home\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                      "pm.test('is a problem document of type validation', () => {",
+                      "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                      "  pm.expect(pm.response.json().type).to.eql('https://api.shopcentral.example/problems/validation');",
+                      "  pm.expect(pm.response.json().requestId).to.be.a('string');",
+                      "});",
+                      "pm.test('names the fields', () => pm.expect(pm.response.json().errors.map(e => e.field)).to.eql(['key', 'name', 'status']));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Supplier feed",
+          "item": [
+            {
+              "name": "Import a feed",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{catalogUrl}}/api/supplier-feeds/northfield",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "supplier-feeds",
+                    "northfield"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\n  {\n    \"productKey\": \"linen-shirt\",\n    \"name\": \"Linen Shirt\",\n    \"brand\": \"Northfield\",\n    \"categoryKey\": \"men\",\n    \"sku\": \"SHIRT-XL\",\n    \"variantName\": \"Size XL\"\n  },\n  {\n    \"productKey\": \"garden-chair\",\n    \"name\": \"Garden Chair\",\n    \"brand\": \"Northfield\",\n    \"categoryKey\": \"garden\",\n    \"sku\": \"CHAIR-1\",\n    \"variantName\": \"Oak\"\n  }\n]",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('one item is rejected in the report', () => pm.expect(pm.response.json().rejected).to.have.lengthOf(1));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "System",
+          "item": [
+            {
+              "name": "Actuator index",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/actuator",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "actuator"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Health",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/actuator/health",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "actuator",
+                    "health"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Liveness",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/actuator/health/liveness",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "actuator",
+                    "health",
+                    "liveness"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Readiness",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/actuator/health/readiness",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "actuator",
+                    "health",
+                    "readiness"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Our health indicator",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/actuator/health/serviceDatabase",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "actuator",
+                    "health",
+                    "serviceDatabase"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Info",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/actuator/info",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "actuator",
+                    "info"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Our endpoint",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/actuator/catalog",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "actuator",
+                    "catalog"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Not exposed: 404",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/actuator/env",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "actuator",
+                    "env"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 404', () => pm.response.to.have.status(404));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Metrics of the product route",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{catalogUrl}}/actuator/metrics/http.server.requests?tag=uri:/api/products/{key}",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "actuator",
+                    "metrics",
+                    "http.server.requests"
+                  ],
+                  "query": [
+                    {
+                      "key": "tag",
+                      "value": "uri:/api/products/{key}"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pricing-service",
+      "item": [
+        {
+          "name": "Pricing",
+          "item": [
+            {
+              "name": "A price",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{pricingUrl}}/api/pricing/prices/KURTA-M?currency=INR",
+                  "host": [
+                    "{{pricingUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "pricing",
+                    "prices",
+                    "KURTA-M"
+                  ],
+                  "query": [
+                    {
+                      "key": "currency",
+                      "value": "INR"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "The discount rules",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{pricingUrl}}/api/pricing/discount-rules",
+                  "host": [
+                    "{{pricingUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "pricing",
+                    "discount-rules"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A quote",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{pricingUrl}}/api/pricing/quotes",
+                  "host": [
+                    "{{pricingUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "pricing",
+                    "quotes"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"currencyCode\": \"INR\",\n  \"lines\": [\n    {\n      \"sku\": \"KURTA-M\",\n      \"quantity\": 3\n    },\n    {\n      \"sku\": \"SPEAKER-BLK\",\n      \"quantity\": 1\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('three discounts', () => pm.expect(pm.response.json().discounts).to.have.lengthOf(3));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "System",
+          "item": [
+            {
+              "name": "Health",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{pricingUrl}}/actuator/health",
+                  "host": [
+                    "{{pricingUrl}}"
+                  ],
+                  "path": [
+                    "actuator",
+                    "health"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "order-service",
+      "item": [
+        {
+          "name": "Orders",
+          "item": [
+            {
+              "name": "Place an order",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Request-Id",
+                    "value": "postman-checkout-1"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{orderUrl}}/api/orders",
+                  "host": [
+                    "{{orderUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"storeKey\": \"in\",\n  \"email\": \"asha@example.com\",\n  \"lines\": [\n    {\n      \"sku\": \"KURTA-M\",\n      \"quantity\": 3\n    },\n    {\n      \"sku\": \"SPEAKER-BLK\",\n      \"quantity\": 1\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                      "pm.collectionVariables.set('orderNumber', pm.response.json().orderNumber);",
+                      "pm.test('the request id comes back', () => pm.expect(pm.response.headers.get('X-Request-Id')).to.eql('postman-checkout-1'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "The order",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{orderUrl}}/api/orders/{{orderNumber}}",
+                  "host": [
+                    "{{orderUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "{{orderNumber}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Order events",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{orderUrl}}/api/order-events",
+                  "host": [
+                    "{{orderUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "order-events"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Order attempts (the audit trail)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{orderUrl}}/api/order-attempts",
+                  "host": [
+                    "{{orderUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "order-attempts"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Unknown SKU: the catalogue's 404",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{orderUrl}}/api/orders",
+                  "host": [
+                    "{{orderUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"storeKey\": \"in\", \"email\": \"asha@example.com\", \"lines\": [{\"sku\": \"NO-SUCH-SKU\", \"quantity\": 1}]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 404', () => pm.response.to.have.status(404));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Carts",
+          "item": [
+            {
+              "name": "Create a cart",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{orderUrl}}/api/carts",
+                  "host": [
+                    "{{orderUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "carts"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"storeKey\": \"in\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                      "pm.collectionVariables.set('cartId', pm.response.json().id);",
+                      "pm.collectionVariables.set('cartVersion', pm.response.json().version);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Tab one sets a line",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{orderUrl}}/api/carts/{{cartId}}/lines/KURTA-M",
+                  "host": [
+                    "{{orderUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "carts",
+                    "{{cartId}}",
+                    "lines",
+                    "KURTA-M"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"quantity\": 3, \"version\": {{cartVersion}}}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Tab two with the stale version: 409",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{orderUrl}}/api/carts/{{cartId}}/lines/SPEAKER-BLK",
+                  "host": [
+                    "{{orderUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "carts",
+                    "{{cartId}}",
+                    "lines",
+                    "SPEAKER-BLK"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"quantity\": 1, \"version\": {{cartVersion}}}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 409', () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Read the cart again",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{orderUrl}}/api/carts/{{cartId}}",
+                  "host": [
+                    "{{orderUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "carts",
+                    "{{cartId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.collectionVariables.set('cartVersion', pm.response.json().version);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Tab two repeats on the new version",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{orderUrl}}/api/carts/{{cartId}}/lines/SPEAKER-BLK",
+                  "host": [
+                    "{{orderUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "carts",
+                    "{{cartId}}",
+                    "lines",
+                    "SPEAKER-BLK"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"quantity\": 1, \"version\": {{cartVersion}}}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Check out",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{orderUrl}}/api/carts/{{cartId}}/checkout",
+                  "host": [
+                    "{{orderUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "carts",
+                    "{{cartId}}",
+                    "checkout"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"asha@example.com\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                      "pm.collectionVariables.set('orderNumber', pm.response.json().orderNumber);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Check out again: 409",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{orderUrl}}/api/carts/{{cartId}}/checkout",
+                  "host": [
+                    "{{orderUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "carts",
+                    "{{cartId}}",
+                    "checkout"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"asha@example.com\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 409', () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Checkout across four services",
+          "item": [
+            {
+              "name": "A checkout with a request id of its own",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "checkout-42"
+                  }
+                ],
+                "url": {
+                  "raw": "{{orderUrl}}/api/orders",
+                  "host": [
+                    "{{orderUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"storeKey\": \"in\", \"email\": \"asha@example.com\", \"lines\": [{\"sku\": \"KURTA-M\", \"quantity\": 3}, {\"sku\": \"SPEAKER-BLK\", \"quantity\": 1}]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 201', () => pm.response.to.have.status(201));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Step 3 fails: 502, and the reservation is released",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Fail-At-Step",
+                    "value": "3"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "checkout-43"
+                  }
+                ],
+                "url": {
+                  "raw": "{{orderUrl}}/api/orders",
+                  "host": [
+                    "{{orderUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"storeKey\": \"in\", \"email\": \"asha@example.com\", \"lines\": [{\"sku\": \"KURTA-M\", \"quantity\": 3}, {\"sku\": \"SPEAKER-BLK\", \"quantity\": 1}]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 502', () => pm.response.to.have.status(502));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "The audit trail says COMPENSATED",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{orderUrl}}/api/order-attempts",
+                  "host": [
+                    "{{orderUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "order-attempts"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('compensated', () => pm.expect(pm.response.json()[0].outcome).to.eql('COMPENSATED'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Out of stock: 409 from step 2",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{orderUrl}}/api/orders",
+                  "host": [
+                    "{{orderUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"storeKey\": \"in\", \"email\": \"asha@example.com\", \"lines\": [{\"sku\": \"SCARF-RED\", \"quantity\": 3}]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 409', () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "System",
+          "item": [
+            {
+              "name": "Health",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{orderUrl}}/actuator/health",
+                  "host": [
+                    "{{orderUrl}}"
+                  ],
+                  "path": [
+                    "actuator",
+                    "health"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "inventory-service",
+      "item": [
+        {
+          "name": "Inventory",
+          "item": [
+            {
+              "name": "Stock of a SKU",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{inventoryUrl}}/api/inventory/stock/KURTA-M",
+                  "host": [
+                    "{{inventoryUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "stock",
+                    "KURTA-M"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Reserve",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{inventoryUrl}}/api/inventory/reservations",
+                  "host": [
+                    "{{inventoryUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "reservations"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"reference\": \"postman-{{$timestamp}}\", \"lines\": [{\"sku\": \"KURTA-M\", \"quantity\": 2}]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                      "pm.collectionVariables.set('reservationId', pm.response.json().id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "The reservation",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{inventoryUrl}}/api/inventory/reservations/{{reservationId}}",
+                  "host": [
+                    "{{inventoryUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "reservations",
+                    "{{reservationId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Release",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{inventoryUrl}}/api/inventory/reservations/{{reservationId}}",
+                  "host": [
+                    "{{inventoryUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "reservations",
+                    "{{reservationId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 204', () => pm.response.to.have.status(204));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Release again: still 204",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{inventoryUrl}}/api/inventory/reservations/{{reservationId}}",
+                  "host": [
+                    "{{inventoryUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "reservations",
+                    "{{reservationId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 204', () => pm.response.to.have.status(204));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "More than there is: 409",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{inventoryUrl}}/api/inventory/reservations",
+                  "host": [
+                    "{{inventoryUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "reservations"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"reference\": \"postman-too-many-{{$timestamp}}\", \"lines\": [{\"sku\": \"SCARF-RED\", \"quantity\": 3}]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 409', () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "System",
+          "item": [
+            {
+              "name": "Health",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{inventoryUrl}}/actuator/health",
+                  "host": [
+                    "{{inventoryUrl}}"
+                  ],
+                  "path": [
+                    "actuator",
+                    "health"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

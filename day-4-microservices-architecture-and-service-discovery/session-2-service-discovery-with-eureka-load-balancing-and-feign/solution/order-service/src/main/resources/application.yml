@@ -1,0 +1,109 @@
+# order-service. Every setting can be overridden from outside: ORDER_PORT=18083, --server.port=18083.
+spring:
+  application:
+    name: order-service
+  datasource:
+    # This service's own database, from compose.yaml. MYSQL_HOST, MYSQL_PORT, MYSQL_USER and MYSQL_PASSWORD
+    # override the parts; SPRING_DATASOURCE_URL overrides the whole URL.
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/orders
+    username: ${MYSQL_USER:shopcentral}
+    password: ${MYSQL_PASSWORD:shopcentral}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema. Hibernate only checks at start-up that the entities fit the tables.
+      ddl-auto: validate
+
+server:
+  port: ${ORDER_PORT:8083}
+
+# Service discovery. The service registers itself with the registry under spring.application.name, renews its
+# lease with a heartbeat, and keeps a copy of the registry to find the other services by name.
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:${DISCOVERY_PORT:8761}/eureka/
+    # How often the local copy of the registry is refreshed. Eureka's default: 30.
+    registry-fetch-interval-seconds: 5
+  instance:
+    # On a laptop the machine's own name often does not resolve (VPN, corporate DNS). Every instance says
+    # "localhost"; on real machines leave this out, or set prefer-ip-address.
+    hostname: localhost
+    instance-id: ${spring.application.name}:${server.port}
+    # --- Shortened for a classroom, like the registry's own timings (discovery-server/application.yml).
+    # A heartbeat this often. Eureka's default: 30.
+    lease-renewal-interval-in-seconds: 5
+    # Without a heartbeat for this long, the lease has expired. Eureka's default: 90.
+    lease-expiration-duration-in-seconds: 15
+
+spring.cloud:
+  loadbalancer:
+    cache:
+      # The load balancer keeps the list of a service's instances this long before it asks the (local copy of
+      # the) registry again. Spring Cloud's default: 35s. Shortened with the other timings.
+      ttl: 5s
+  openfeign:
+    client:
+      config:
+        # For every Feign client: the same two timeouts as shopcentral.clients.*, in milliseconds.
+        default:
+          connect-timeout: 1000
+          read-timeout: 2000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,loggers,mappings
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db,serviceDatabase
+  info:
+    env:
+      enabled: true
+    java:
+      enabled: true
+
+info:
+  app:
+    name: order-service
+    description: Carts, checkout and orders of ShopCentral
+
+logging:
+  pattern:
+    # The request id of shopcentral-starter, in front of every log line of a request.
+    correlation: "[%X{requestId:-}] "
+
+shopcentral:
+  database:
+    # The database this service owns, and no other service touches; the serviceDatabase health indicator
+    # checks the connection against it.
+    name: orders
+  # The services this one calls, by NAME: the host of each URL is a service's name in the registry, and the
+  # load balancer puts an instance's host and port in its place for every request. (Until D4-S1 these were
+  # http://localhost:8081 and so on: one fixed address per service, and no place for a second instance.)
+  clients:
+    catalog:
+      base-url: http://catalog-service
+      # Which client the checkout uses to look a SKU up: http-exchange or feign. They do the same.
+      client: feign
+    pricing:
+      base-url: http://pricing-service
+    inventory:
+      base-url: http://inventory-service
+    # How long to wait for a connection, and for an answer. The defaults of the HTTP clients are "for ever".
+    connect-timeout: 1s
+    read-timeout: 2s
+  order:
+    # Orders one e-mail address may place within 24 hours.
+    daily-limit: 25
+  checkout:
+    # A teaching aid, never a production setting: with it, a request with the header X-Fail-At-Step: 3 makes
+    # the checkout fail at that step (1 catalog, 2 inventory, 3 pricing, 4 order), to watch what happens next.
+    fault-injection: true
