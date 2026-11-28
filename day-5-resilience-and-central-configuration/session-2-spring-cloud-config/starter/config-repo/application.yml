@@ -1,0 +1,45 @@
+# application.yml: for EVERY service. What was written four times, identically, in four application.yml files
+# is written once here. A service's own file (catalog-service.yml, ...) is more specific and wins.
+
+# TODO(lab-1.3): the eureka: block goes here. It is written four times in the course so far, identically, once
+#  per service; three of the services have already lost theirs. Move the last one here, from pricing-service.
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # What every service shows. A service that shows more names its own list in its own file.
+        # refresh: POST /actuator/refresh makes the service ask the config server again (D5-S2 Lab 4).
+        include: health,info,metrics,loggers,mappings,refresh
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db,serviceDatabase
+  info:
+    env:
+      enabled: true
+    java:
+      enabled: true
+
+logging:
+  pattern:
+    # The request id of shopcentral-starter, in front of every log line of a request.
+    correlation: "[%X{requestId:-}] "
+
+# The database account of the services (one MySQL server, one database per service). MYSQL_USER and
+# MYSQL_PASSWORD in a service's environment still override both.
+spring:
+  datasource:
+    username: ${MYSQL_USER:shopcentral}
+    password: ${MYSQL_PASSWORD:${shopcentral.database.password}}
+
+shopcentral:
+  database:
+    # TODO(lab-3.2): a SECRET that anybody with this repository can read, in every clone and in the history
+    #  for ever. Replace it with a {cipher} value made by the config server (POST /encrypt).
+    password: shopcentral

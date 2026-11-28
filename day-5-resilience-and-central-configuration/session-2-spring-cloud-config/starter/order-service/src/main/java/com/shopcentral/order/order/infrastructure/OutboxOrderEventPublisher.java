@@ -1,0 +1,50 @@
+package com.shopcentral.order.order.infrastructure;
+
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import com.shopcentral.order.order.domain.OrderEventLog;
+import com.shopcentral.order.order.domain.OrderEventPublisher;
+import com.shopcentral.order.order.domain.OrderPlaced;
+import jakarta.annotation.PreDestroy;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Primary;
+import org.springframework.stereotype.Component;
+
+/**
+ * Keeps every event, then passes it on to the next publisher. There are two {@link OrderEventPublisher} beans;
+ * {@code @Primary} makes this one the answer when somebody asks for "the" publisher, and this bean itself asks
+ * for the other one by name.
+ */
+@Component
+@Primary
+public final class OutboxOrderEventPublisher implements OrderEventPublisher, OrderEventLog {
+
+    private static final Logger log = LoggerFactory.getLogger(OutboxOrderEventPublisher.class);
+
+    private final OrderEventPublisher next;
+    private final List<OrderPlaced> published = new CopyOnWriteArrayList<>();
+
+    public OutboxOrderEventPublisher(@Qualifier("loggingOrderEventPublisher") OrderEventPublisher next) {
+        this.next = next;
+    }
+
+    @Override
+    public void publish(OrderPlaced event) {
+        published.add(event);
+        next.publish(event);
+    }
+
+    @Override
+    public List<OrderPlaced> published() {
+        return List.copyOf(published);
+    }
+
+    /** Called by the container on shutdown, before the publisher this one depends on is destroyed. */
+    @PreDestroy
+    void reportOnShutdown() {
+        log.info("{} order events were published in this run", published.size());
+    }
+}

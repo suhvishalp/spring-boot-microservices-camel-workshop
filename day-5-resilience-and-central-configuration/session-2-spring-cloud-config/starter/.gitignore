@@ -1,0 +1,11 @@
+target/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.log
+.env
+logs/
+.run/
+# The configuration repository config-repo.sh makes: a Git repository of its own.
+local-config-repo/
