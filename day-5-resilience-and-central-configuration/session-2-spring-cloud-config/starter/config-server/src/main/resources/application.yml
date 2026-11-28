@@ -1,0 +1,28 @@
+# config-server. Every setting can be overridden from outside: CONFIG_PORT=18888, --server.port=18888.
+spring:
+  application:
+    name: config-server
+  # TODO(lab-1.2): WHERE THE CONFIGURATION IS. Tell the server which Git repository to read
+  #  (spring.cloud.config.server.git: uri, default-label, refresh-rate, timeout, and the credentials a private
+  #  remote repository would need).
+
+server:
+  port: ${CONFIG_PORT:8888}
+
+# TODO(lab-3.1): the key for {cipher} values, from the server's environment (ENCRYPT_KEY), never from a file in
+#  a Git repository.
+
+logging:
+  level:
+    # A local repository has no remote to fetch from, and the server says so with a WARN for every request
+    # ("Could not merge remote for main remote: null"). With a remote repository, take this line out.
+    org.springframework.cloud.config.server.environment.MultipleJGitEnvironmentRepository: ERROR
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always

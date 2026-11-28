@@ -1,0 +1,2 @@
+# pricing-service: what only this service needs.
+# TODO(lab-1.5): move info: and shopcentral.pricing: here, from pricing-service/src/main/resources/application.yml.

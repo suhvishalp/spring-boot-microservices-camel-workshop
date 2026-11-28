@@ -1,0 +1,44 @@
+### Start the system first: ./run.sh (Windows: run.cmd). This file talks to order-service.
+@host = http://localhost:8083
+
+### A new cart: 201. Copy its id into @cart below
+POST {{host}}/api/carts
+Content-Type: application/json
+
+{"storeKey": "in"}
+
+###
+@cart = paste-the-id-here
+
+### The cart, with its version
+GET {{host}}/api/carts/{{cart}}
+
+### Tab one: three kurtas, based on version 0. 200, and the cart is at version 1
+PUT {{host}}/api/carts/{{cart}}/lines/KURTA-M
+Content-Type: application/json
+
+{"quantity": 3, "version": 0}
+
+### Tab two, which also read version 0: 409, type .../problems/concurrent-update. Nothing was overwritten
+PUT {{host}}/api/carts/{{cart}}/lines/SPEAKER-BLK
+Content-Type: application/json
+
+{"quantity": 1, "version": 0}
+
+### Tab two reads again and repeats its change on version 1: 200
+PUT {{host}}/api/carts/{{cart}}/lines/SPEAKER-BLK
+Content-Type: application/json
+
+{"quantity": 1, "version": 1}
+
+### Check out: the cart becomes an order, in one transaction. 201 with a Location header
+POST {{host}}/api/carts/{{cart}}/checkout
+Content-Type: application/json
+
+{"email": "asha@example.com"}
+
+### Check out again: 409, the cart is already checked out
+POST {{host}}/api/carts/{{cart}}/checkout
+Content-Type: application/json
+
+{"email": "asha@example.com"}
