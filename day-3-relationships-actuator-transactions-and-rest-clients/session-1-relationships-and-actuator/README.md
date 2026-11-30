@@ -1922,7 +1922,7 @@ GET http://localhost:8080/api/system/database
 
 ```
 {"categories":8,"products":11,"productsByStatus":{"DRAFT":2,"PUBLISHED":9,"ARCHIVED":0}}
-{"status":"DRAFT","products":2}
+{"status":"DRAFT","products":2}        (the two keys may come in the other order)
 HTTP/1.1 400   {"detail":"Parameter mapping failure","instance":"/actuator/catalog/NO_SUCH_STATUS","status":400,"title":"Bad Request",…}
 HTTP/1.1 404   {"detail":"No static resource api/system/database.",…}
 ```
@@ -2086,9 +2086,10 @@ Nothing is skipped any more.
 - **404 from the metrics endpoint means "never recorded"**, not "wrong address". A combination of tags
   answers 404 until the first request with those tags was counted; `?tag=uri:/api/orders` right after a
   start is an example.
-- **400 from `curl`** with a blank error page: the braces of `{key}` went out unencoded and Tomcat refused
-  the request line. Use `%7B` and `%7D`. The IDE's HTTP client and Postman are expected to encode them for
-  you; if yours answers 400 too, write the encoded form in the request.
+- **`curl` and the braces of `{key}`.** Plain `curl` treats `{…}` as its own pattern syntax: it sends
+  `/api/products/key` and you get a 404 with an empty body, which looks like "never recorded". With `curl -g`
+  the braces go out unencoded and Tomcat answers 400 with an HTML page. Write `%7Bkey%7D` in `curl`. The IDE's
+  HTTP client and Postman are expected to encode them for you; if yours answers 400, write the encoded form.
 - **The count may be one behind** for a moment: a request is recorded after its answer was written.
   `RequestMetricsTest` waits for the number with Awaitility for that reason.
 - **The `uri` tag is the pattern**, so `tag=uri:/api/products/cotton-kurta` finds nothing. Requests that
@@ -2220,7 +2221,7 @@ metrics endpoints of today go with every service. Its starter is this session, f
 | `ApiCollectionsTest` fails with `path=/api/system/database` | The old request is still in `http/system.http` (Lab 4 step 7). |
 | `ApiCollectionsTest` fails with a path under `/actuator` | That endpoint is not exposed or not written yet; the two tests are meant to be enabled at the end of Lab 4. |
 | `/actuator/metrics/http.server.requests?tag=…` answers 404 | No request with those tags was recorded yet, or the `uri` value is an address instead of the pattern `/api/products/{key}`. |
-| The same request answers 400 with an HTML page | Unencoded braces from `curl`. Write `%7Bkey%7D`. |
+| The same request answers 404 with an empty body, or 400 with an HTML page | The braces of `{key}` from `curl`: plain `curl` drops them (404), `curl -g` sends them unencoded (400). Write `%7Bkey%7D`. |
 | `./run.sh`: `shopcentral did not start`, with the last lines of the log | Read them: usually a port in use (`SERVER_PORT=18080 ./run.sh`) or MySQL on another port than the application expects. The whole log is `logs/shopcentral.log`. |
 | `./run.sh` says `shopcentral is already running` | It is, from an earlier `run.sh`. `./stop.sh`, then run again; after a code change use `./run.sh --build`. |
 | `Port 8080 was already in use` | An application from an earlier lab is still running, in another terminal or started by `run.sh`. Stop it (Ctrl+C, or `./stop.sh`). |
