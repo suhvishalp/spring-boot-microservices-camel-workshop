@@ -1157,7 +1157,7 @@ Content-Type: application/json
 | the first `POST` again | `409`, `{"detail":"A product with the key 'desk-lamp' already exists","instance":"/api/products","status":409,"title":"Conflict"}` |
 | `DELETE /api/products/desk-lamp` | `204`, no body, no `Content-Type` |
 | the same `DELETE` again | `404`, `{"detail":"Product 'desk-lamp' was not found","instance":"/api/products/desk-lamp","status":404,"title":"Not Found"}` |
-| `DELETE /api/products` | `405` with the header `Allow: GET, POST` |
+| `DELETE /api/products` | `405` with the header `Allow: POST, GET` (the order may differ) |
 
 ### Watch out
 
@@ -1171,7 +1171,9 @@ Content-Type: application/json
   database it is a second query, and between the two another request can get in. Day 3 comes back to this
   with transactions and locking.
 - Send the "Validation" request of `http/products.http` (a `POST` without `status`, with an empty `name`):
-  the answer is a `500`. Nothing checks the body yet. That is the next lab.
+  the answer is a `500`. Nothing checks the body yet: the service even saves a product with the key `Not A Key`
+  and an empty name, and the 500 comes only afterwards, when the spaces in the key cannot become a `Location`
+  address. That product stays in the catalogue until you reset the database. Checking the body is the next lab.
 
 ### Challenge
 
@@ -1282,7 +1284,8 @@ come out as the same RFC 9457 problem document: `type`, `title`, `status`, `deta
 
    - in `OrderService.place`, the two `if` statements at the top;
    - in `PricingService.quote`, the `if` at the top **and** the `if` inside the `for` loop;
-   - in both, the import of `InvalidRequestException` and the `TODO` comment.
+   - in both, the import of `InvalidRequestException` and the `TODO` comment;
+   - the `TODO(lab-4.3)` comments in `OrderController` and `PricingController` as well.
 
    Restart and send the invalid product again (the "Validation" request of `http/products.http`, "Invalid
    product: 400" in Postman):
