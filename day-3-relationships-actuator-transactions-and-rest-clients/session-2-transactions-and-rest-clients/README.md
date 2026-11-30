@@ -1396,7 +1396,9 @@ unchecked, which is a reasonable rule; you still need to recognise the other cas
 ### Problem
 
 A shopper has the cart open in two browser tabs. In the first they set three kurtas; in the second, which
-still shows the empty cart, they add a speaker. Each tab sends its change with the `version` of the cart it
+still shows the cart before that change, they set the same kurta line to one. The second change silently
+overwrites the first, and the cart ends with one kurta. (With two different products nothing visible is lost,
+because the server merges the lines; the damage shows when both tabs touch the same line.) Each tab sends its change with the `version` of the cart it
 was looking at. Today the server accepts both and the `version` in every answer is `0`: nobody counts, and
 nobody checks. A change made on the basis of an outdated view goes through as if it were current.
 
@@ -2090,7 +2092,8 @@ prices
 
 Stop catalog-service instead of pricing-service and place the order. Before you send it: which status, and
 which `service` in the body? Then start catalog-service again, stop MySQL (`docker compose stop`), and ask
-`GET http://localhost:8083/actuator/health/readiness`. Which component reports the problem, and what would a
+`GET http://localhost:8083/actuator/health/readiness`. It takes about a minute to answer: two health checks
+each wait 30 seconds for a database connection. Which component reports the problem, and what would a
 load balancer do with that answer? Start MySQL again with `docker compose up -d --wait`.
 
 ### In the real world
