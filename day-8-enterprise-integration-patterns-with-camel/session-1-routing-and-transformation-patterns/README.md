@@ -634,7 +634,8 @@ you use Git.
 **Stop the previous session's system first.** Run `./stop.sh` (Windows: `.\stop.cmd`) in the folder of the
 session you worked in last. Its processes keep their ports otherwise, and the run script would report today's
 services as up because the old ones answer its health check, while today's have failed with `Port … was
-already in use`.
+already in use`. Stop yesterday's broker and Redis containers too (`docker compose stop activemq kafka redis` in
+yesterday's folder): this session needs only MySQL, and they hold about half a gigabyte.
 
 **You need** JDK 17 or newer, your IDE, Git on the command line, `curl`, and a running Docker engine with the
 images `mysql:8.4` and `testcontainers/ryuk:0.14.0`, as installed with the course's
@@ -646,7 +647,7 @@ directory** (Colima and Rancher Desktop share only that with containers), and op
 Maven project. The starter is yesterday's last session, finished, plus some code that is not today's lesson.
 
 **The light start is today's default.** Every lab of today is in catalog-service, and the feed needs only
-MySQL, the config server and the registry beside it: three JVMs and one container, about 1.2 GB, instead of
+MySQL, the config server and the registry beside it: three JVMs and one container, about 1.3 GB, instead of
 eight JVMs and four containers. In the folder that holds `compose.yaml`:
 
 ```
