@@ -1,0 +1,45 @@
+# inventory-service: what the service has to know BEFORE it can ask anybody. Everything else is in the configuration
+# repository (config-repo/ in this project): application.yml for all services, inventory-service.yml for this one,
+# inventory-service-<profile>.yml for a profile. GET http://localhost:8888/inventory-service/default shows what it gets.
+spring:
+  application:
+    # The name under which the service asks the config server for its files (and registers with Eureka).
+    name: inventory-service
+  config:
+    # Ask the config server, at start-up, before any bean exists. What it answers is added to the environment
+    # ABOVE this file and BELOW the command line and environment variables: INVENTORY_PORT=18084 still wins.
+    # "optional:" only means that tests can switch the client off (spring.cloud.config.enabled=false);
+    # fail-fast below makes the server required whenever the client is on.
+    import: optional:configserver:http://localhost:${CONFIG_PORT:8888}
+  cloud:
+    config:
+      # Without its configuration this service has no registry address, no timeouts, no database password:
+      # better not to start than to start half-configured.
+      fail-fast: true
+      # ... but not at the first refusal: the config server may still be starting. Six attempts, the waits
+      # growing from 1 s by half each time (about 13 s in all), then the start-up fails.
+      retry:
+        # Off unless switched on: fail-fast alone gives up after the first refusal.
+        enabled: true
+        max-attempts: 6
+        initial-interval: 1000
+        multiplier: 1.5
+        max-interval: 5000
+  datasource:
+    # This service's own database, from compose.yaml. MYSQL_HOST and MYSQL_PORT override the parts,
+    # SPRING_DATASOURCE_URL the whole URL. The account is shared configuration: config-repo/application.yml.
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/inventory
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema. Hibernate only checks at start-up that the entities fit the tables.
+      ddl-auto: validate
+
+server:
+  port: ${INVENTORY_PORT:8084}
+
+shopcentral:
+  database:
+    # The database this service owns, and no other service touches; the serviceDatabase health indicator
+    # checks the connection against it.
+    name: inventory

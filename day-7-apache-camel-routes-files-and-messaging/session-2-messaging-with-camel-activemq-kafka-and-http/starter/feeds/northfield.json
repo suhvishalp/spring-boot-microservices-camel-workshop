@@ -1,0 +1,10 @@
+{
+  "supplier": "northfield",
+  "items": [
+    {"productKey": "linen-shirt", "name": "Linen Shirt", "brand": "Northfield", "categoryKey": "men", "sku": "SHIRT-XL", "variantName": "Size XL"},
+    {"productKey": "linen-shirt", "name": "Linen Shirt", "brand": "Northfield", "categoryKey": "men", "sku": "SHIRT-M", "variantName": "Size M"},
+    {"productKey": "wool-jumper", "name": "Wool Jumper", "brand": "Northfield", "categoryKey": "men", "sku": "JUMPER-M", "variantName": "Size M"},
+    {"productKey": "wool-jumper", "name": "Wool Jumper", "brand": "Northfield", "categoryKey": "men", "sku": "JUMPER-L", "variantName": "Size L"},
+    {"productKey": "garden-chair", "name": "Garden Chair", "brand": "Northfield", "categoryKey": "garden", "sku": "CHAIR-1", "variantName": "Oak"}
+  ]
+}
