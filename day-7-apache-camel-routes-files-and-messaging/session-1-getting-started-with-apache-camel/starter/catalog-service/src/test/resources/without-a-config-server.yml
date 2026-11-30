@@ -1,0 +1,16 @@
+# The last import of config/application.yml: what a test needs to be different from the configuration
+# repository.
+eureka:
+  client:
+    # No registry runs during ./mvnw verify.
+    enabled: false
+shopcentral:
+  database:
+    # In the repository this is a {cipher} value that only the config server can read. The tests' MySQL
+    # container brings its own account (@ServiceConnection), so this is never used.
+    password: not-used-in-tests
+  feed:
+    # The tests' own feed folders, inside target/: the routes watch target/feeds/inbox.
+    inbox: target/feeds/inbox
+    poll-delay: 200ms
+    status-period: 500ms

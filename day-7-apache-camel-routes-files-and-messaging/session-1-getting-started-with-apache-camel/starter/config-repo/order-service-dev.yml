@@ -1,0 +1,5 @@
+# order-service with the profile "dev": on top of application-dev.yml.
+logging:
+  level:
+    # Transactions: when one begins, joins, suspends, commits and rolls back.
+    org.springframework.orm.jpa.JpaTransactionManager: DEBUG

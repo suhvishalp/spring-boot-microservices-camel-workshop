@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The second supplier's feed, in its own format: products with their variants inside. The last product is in
+     a category ShopCentral does not have; the importer rejects its line and takes the rest. -->
+<catalogue supplier="harbourline">
+  <product code="cast-iron-pan" title="Cast Iron Pan" brand="Harbourline" category="kitchen">
+    <variant sku="PAN-24" label="24 cm"/>
+    <variant sku="PAN-28" label="28 cm"/>
+  </product>
+  <product code="reading-lamp" title="Reading Lamp" brand="Harbourline" category="home">
+    <variant sku="LAMP-BRASS" label="Brass"/>
+  </product>
+  <product code="coastal-walks" title="Coastal Walks" brand="Harbourline Press" category="books">
+    <variant sku="BOOK-COAST-PB" label="Paperback"/>
+  </product>
+  <product code="patio-heater" title="Patio Heater" brand="Harbourline" category="garden">
+    <variant sku="HEATER-1" label="Steel"/>
+  </product>
+</catalogue>

@@ -1,0 +1,21 @@
+# pricing-service: what only this service needs.
+info:
+  app:
+    name: pricing-service
+    description: Prices and discount rules of ShopCentral
+
+shopcentral:
+  # The discount rules' settings: business settings, changed by the people who run the shop. Change one here,
+  # commit, and POST http://localhost:8082/actuator/refresh: pricing-service uses the new value without a
+  # restart (D5-S2 Lab 4).
+  pricing:
+    bulk:
+      # Units on one line from which the bulk discount applies, and how much it is.
+      minimum-quantity: 3
+      percent: 5
+    basket:
+      percent: 10
+      # Per currency, the amount in minor units a basket must reach.
+      minimum:
+        INR: 500000
+        GBP: 6000
