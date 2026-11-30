@@ -1551,7 +1551,9 @@ two methods, `reserve` and `release`, and the second calls itself "the compensat
    ```
 
    Four tests pass: the happy path, and the failures at steps 1 and 2, where nothing had been written yet.
-   The five that fail all say the same: a `DELETE` was expected and never sent. This is the system at its
+   Four of the five that fail say the same: a `DELETE` was expected and never sent. The fifth,
+   `whenTheCompensationFailsTooTheReservationIsReportedAsStranded`, finds no `STRANDED` entry in the audit
+   trail, because nothing tries to undo the reservation yet. This is the system at its
    most dangerous, and it is how such code is usually shipped: it reserves, and it works whenever nothing
    goes wrong.
 
