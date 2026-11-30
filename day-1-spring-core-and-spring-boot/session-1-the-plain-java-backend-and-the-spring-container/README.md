@@ -678,8 +678,10 @@ The 22 skipped tests are today's work: four test classes in `src/test/java/com/s
 test in `ShopCentralApiTest` carry `@Disabled("enable in Lab N")`. Each lab's Verify step removes one.
 
 **The port.** The application listens on 8080. If something else on your machine holds 8080, use
-`-Dserver.port=18080` as in the table (or set the environment variable `SERVER_PORT`), and change the first line
-of the files in `http/` to `@host = http://localhost:18080`.
+`-Dserver.port=18080` on the `exec:java` command only, as in the table, and change the `@host` line of the files
+in `http/` to `@host = http://localhost:18080`. Do not set `SERVER_PORT` in your terminal and do not add
+`-Dserver.port` to `./mvnw test` or `./mvnw verify`: the tests choose a free port themselves, and either setting
+overrides that, so three tests fail with `Failed to start bean 'httpApiLifecycle'`.
 
 **Finding your way.** The starter has `TODO(lab-x.y)` comments, x the lab and y the step. Your IDE lists them
 (IntelliJ IDEA: *View → Tool Windows → TODO*; VS Code: search for `TODO(lab-`).
@@ -1399,8 +1401,9 @@ in the line about giving every quote its own calculator.
 - **`@Scope("prototype")` alone changes nothing here.** It decides what the container does when asked; it does
   not make anyone ask more than once. `ScopesTest.aPrototypeInjectedIntoASingletonIsCreatedOnceForThatSingleton`
   shows it in a few lines.
-- `ObjectProvider` is not a `java.util.function.Supplier`. `calculators::getObject` adapts it, and the cast
-  tells the compiler which of the two constructors `this(...)` means.
+- `ObjectProvider` is not a `java.util.function.Supplier`. `calculators::getObject` adapts it. Passing
+  `calculators` straight on does not compile (`recursive constructor invocation`), because `this(calculators)`
+  then calls the very constructor it is in.
 - The bug is invisible to a test that asks for one quote. `QuoteCalculatorTest` has shown it since the starter,
   in plain Java, with one shared calculator: it was never a Spring problem, Spring's default just makes it easy.
 - A request that fails half-way, after `addLine` and before `toQuote`, leaves its lines behind in a shared
@@ -1409,7 +1412,7 @@ in the line about giving every quote its own calculator.
 ### Challenge
 
 Remove the bean altogether: no `@Component` and no `@Scope` on `QuoteCalculator`, and the `@Autowired`
-constructor back to two parameters with `QuoteCalculator::new`. Which tests still pass, and which one fails and
+constructor back to two parameters with `QuoteCalculator::new`. Which tests still pass, and which two fail and
 why? Decide which version you would keep in your own project and be ready to say why, then restore step 3: the
 next session starts from it.
 
@@ -1657,7 +1660,9 @@ delays readiness for the whole application.
    [INFO] BUILD SUCCESS
    ```
 
-2. **No leftovers.** Search the project for `TODO(lab-` and for `@Disabled`: neither should be found. Check that
+2. **No leftovers.** Search the project for `@Disabled`: none should be found. Search for `TODO(lab-`: the only
+   ones left are `lab-2.6` in `ShopCentralApiTest` and `lab-4.1` and `lab-4.3` in `PricingService`, which you
+   left in place as the steps said; delete those comments now. Check that
    the `<logger …/>` line is gone from `logback.xml`.
 
 3. **The acceptance criteria.** Walk the seven of the [feature brief](#feature-brief) with your neighbour as
@@ -1735,6 +1740,6 @@ starter and a MySQL connection. Its starter is this session, finished. Docker is
 | A test is reported as skipped that you meant to run | Its `@Disabled` line is still there. |
 | The IDE marks `org.springframework…` imports red | The Maven project was not loaded. IntelliJ IDEA: *Maven → Reload All Maven Projects*; VS Code: *Java: Clean Java Language Server Workspace*. The terminal build is the truth. |
 | No shutdown lines after stopping from the IDE | The IDE killed the process. Run from a terminal and press Ctrl+C. |
-| You are stuck and the room has moved on | Every lab ends green. Ask the trainer for the finished state of the lab you are in, or start the next session from its own starter: it is this session, finished. |
+| You are stuck and the room has moved on | Every lab ends green. Copy the step's code blocks from this guide, or pair with a neighbour who is green; the trainer helps you catch up at the break. The finished code of the whole session is in the `solution` branch, but parts of it only work once every lab is done. The next session starts from its own starter, which is this session finished, so nothing is lost. |
 
 <!-- /portal:hands-on-lab -->
