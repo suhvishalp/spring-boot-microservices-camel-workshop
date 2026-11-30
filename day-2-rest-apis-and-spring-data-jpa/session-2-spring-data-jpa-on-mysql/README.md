@@ -867,7 +867,7 @@ after that:
 ```
 [INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
 …
-[WARNING] Tests run: 132, Failures: 0, Errors: 0, Skipped: 40
+[INFO] Tests run: 132, Failures: 0, Errors: 0, Skipped: 40
 [INFO] BUILD SUCCESS
 ```
 
@@ -1288,7 +1288,7 @@ docker compose up -d --wait
 [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: … -- in com.shopcentral.jpa.ProductEntityMappingTest
 [INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: … -- in com.shopcentral.jpa.FlywayMigrationTest
 …
-[WARNING] Tests run: 132, Failures: 0, Errors: 0, Skipped: 29
+[INFO] Tests run: 132, Failures: 0, Errors: 0, Skipped: 29
 [INFO] BUILD SUCCESS
 ```
 
@@ -1666,7 +1666,7 @@ a `Product` record from an entity, and `syncVariants`. Read `toDomain` now. The 
 ```
 
 ```
-[WARNING] Tests run: 132, Failures: 0, Errors: 0, Skipped: 15
+[INFO] Tests run: 132, Failures: 0, Errors: 0, Skipped: 15
 [INFO] BUILD SUCCESS
 ```
 
@@ -1929,6 +1929,8 @@ Location: /api/products/desk-lamp/variants
 {"key":"desk-lamp","name":"Desk Lamp",…,"variants":[{"sku":"DESK-LAMP-BLK","name":"Black"}]}
 ```
 
+If you did the Lab 4 Challenge, your lamp is called "Desk Lamp Pro" and is `PUBLISHED`; the rest is the same.
+
 ```
 docker compose exec mysql mysql -ushopcentral -pshopcentral catalog -e "select p.product_key, v.id, v.product_id, v.sku, v.name from variants v join products p on p.id = v.product_id where p.product_key in ('desk-lamp', 'cotton-kurta')"
 ```
@@ -2005,8 +2007,8 @@ not, map only the to-one side.
    [INFO] BUILD SUCCESS
    ```
 
-2. **No leftovers.** Search the project for `TODO(lab-`, for `@Disabled` and for `NoRepositoryBean`: none
-   should be found. `application.yml` says `ddl-auto: validate`. `src/main/resources/seed/` holds only
+2. **No leftovers.** Search the project for `TODO(lab-`, for `@Disabled` and for `NoRepositoryBean`. Delete
+   any `TODO(lab-…)` comment you left behind as you finished its step; after that none should be found. `application.yml` says `ddl-auto: validate`. `src/main/resources/seed/` holds only
    `prices.json` and `promotions.json`.
 
 3. **The boundary.** Search `shopcentral-app/src/main/java` for `jakarta.persistence` and for
@@ -2071,7 +2073,7 @@ starter is this session, finished.
 | `docker compose up`: `Bind for 127.0.0.1:3306 failed: port is already allocated`, or `address already in use` | Something else holds 3306, usually a local MySQL or another project's container. Stop it, or use another port for both sides: `MYSQL_PORT=13306 docker compose up -d --wait` and start the application with the same `MYSQL_PORT` (PowerShell: `$env:MYSQL_PORT=13306` first). The tests need nothing changed. |
 | The application: `Communications link failure` | MySQL is not running or not yet healthy, or the application looks at another port than Compose published. `docker compose ps`; check `MYSQL_PORT` in **this** terminal. |
 | The application: `Access denied for user 'shopcentral'@'%' to database 'catalog'` | The databases were never created: the script in `docker/mysql/` runs only when the data volume is empty, and only if the Docker engine can see the project folder. With Colima or Rancher Desktop that means a folder inside your home directory. Move the project there if needed, then `docker compose down -v` and `docker compose up -d --wait`. |
-| `Found non-empty schema(s) `catalog` but no schema history table` | Tables that Flyway did not create, left by Lab 1's `create-drop` when the application was killed. Reset the local database, below. |
+| `Found non-empty schema(s) `catalog` but no schema history table` | Tables that Flyway did not create, left by Lab 1's `create-drop` when the application was killed (the build stays green, because the tests use their own MySQL; only starting the application fails). Quickest fix: `docker compose exec mysql mysql -ushopcentral -pshopcentral catalog -e "drop table products, categories, stores"`, then start again. Or reset the local database, below. Do not follow the message's hint to set `baselineOnMigrate`: Flyway would then skip your migrations. |
 | `Migration checksum mismatch for migration version 1` | A migration was edited after it was applied to this database. If the edit was a mistake, revert it. If the file was wrong and has only ever run on your machine, keep the edit and reset the local database. On a shared database: never edit, write the next version. |
 | `Detected failed migration to version 2 (catalog seed)` | A migration failed half-way; MySQL kept the half. Fix the file (often a typo in `V1` that `V2` trips over) and reset the local database. |
 | **Resetting the local database** | `docker compose down -v`, then `docker compose up -d --wait`, then start the application: Flyway applies everything from nothing. `-v` deletes the volume and with it every database of the course on your machine; today that costs nothing. |
