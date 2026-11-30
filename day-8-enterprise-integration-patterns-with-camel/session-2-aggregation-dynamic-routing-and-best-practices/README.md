@@ -1881,6 +1881,6 @@ site; for Camel, its documentation of each EIP, which has the options this cours
 | PowerShell: Maven reports an unknown lifecycle phase such as `.failIfNoSpecifiedTests=false` | Put the `-D` argument in double quotes. |
 | PowerShell: `curl` prints an object or fails on `-H` | Type `curl.exe`, or use the `http/` files or Postman. |
 | Windows: `run.cmd`, `stop.cmd` or `feed-agent.cmd` misbehaves | The scripts were not tested on Windows. Use the by-hand way of [Before the session](#before-the-session); `jps -lm` lists what runs and `taskkill /PID <id> /F` ends one. |
-| You are stuck and the room has moved on | Every lab ends green. Ask the trainer for the finished state of the lab you are in. |
+| You are stuck and the room has moved on | Every lab ends green. Copy the step's code blocks from this guide, or pair with a neighbour who is green; the trainer helps you catch up at the break. The finished code of the session is in the `solution` folder on the `solution` branch, but parts of it only work once every lab is done. |
 
 <!-- /portal:hands-on-lab -->
