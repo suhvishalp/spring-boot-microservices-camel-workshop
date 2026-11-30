@@ -1,0 +1,30 @@
+### Start the system first: ./run.sh (Windows: run.cmd). This file talks to notification-service.
+@host = http://localhost:8087
+
+### What order-service sends after an order is stored: 201, and the log says the confirmation was "sent"
+POST {{host}}/api/notifications/order-placed
+Content-Type: application/json
+X-Request-Id: by-hand-1
+
+{"orderNumber": "SC-9001", "storeKey": "in", "email": "asha@example.com", "total": {"currencyCode": "INR", "centAmount": 789412}, "placedAt": "2026-12-08T09:30:00Z"}
+
+### The same notice again: 200 with the same confirmation, and nothing is sent twice
+POST {{host}}/api/notifications/order-placed
+Content-Type: application/json
+
+{"orderNumber": "SC-9001", "storeKey": "in", "email": "asha@example.com", "total": {"currencyCode": "INR", "centAmount": 789412}, "placedAt": "2026-12-08T09:30:00Z"}
+
+### The confirmation of one order, with the request id it arrived under
+GET {{host}}/api/notifications/confirmations/SC-9001
+
+### The newest confirmations
+GET {{host}}/api/notifications/confirmations
+
+### ... of one shopper
+GET {{host}}/api/notifications/confirmations?email=asha@example.com
+
+### Health: the serviceDatabase indicator says "notification"
+GET {{host}}/actuator/health
+
+### D7-S2. The routes of this service: order-placed-from-activemq (or -from-kafka), order-placed-notice, store-of-order
+GET {{host}}/actuator/camelroutes

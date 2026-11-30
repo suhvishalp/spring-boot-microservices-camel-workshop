@@ -1,0 +1,45 @@
+### Start the system first: ./run.sh (Windows: run.cmd). This file talks to order-service, which asks
+### catalog-service (8081), inventory-service (8084) and pricing-service (8082), in that order.
+@host = http://localhost:8083
+@inventory = http://localhost:8084
+
+### The stock before: note "reserved"
+GET {{inventory}}/api/inventory/stock/KURTA-M
+
+### A checkout that works, with a request id of our own choosing. Then look for checkout-42 in the four logs
+### (logs/*.log): six lines in order-service, three in catalog-service, two in inventory-service, one in pricing-service.
+POST {{host}}/api/orders
+Content-Type: application/json
+X-Request-Id: checkout-42
+
+{"storeKey": "in", "email": "asha@example.com", "lines": [{"sku": "KURTA-M", "quantity": 3}, {"sku": "SPEAKER-BLK", "quantity": 1}]}
+
+### The stock after: three more are reserved
+GET {{inventory}}/api/inventory/stock/KURTA-M
+
+### The same checkout, failing at step 3 (pricing): 502. Step 2 had already reserved the stock ...
+POST {{host}}/api/orders
+Content-Type: application/json
+X-Request-Id: checkout-43
+X-Fail-At-Step: 3
+
+{"storeKey": "in", "email": "asha@example.com", "lines": [{"sku": "KURTA-M", "quantity": 3}, {"sku": "SPEAKER-BLK", "quantity": 1}]}
+
+### ... and the compensation released it: "reserved" is what it was before this request
+GET {{inventory}}/api/inventory/stock/KURTA-M
+
+### The audit trail: the newest entry is COMPENSATED, with the id of the released reservation
+GET {{host}}/api/order-attempts
+
+### Out of stock (there are two red scarves): 409 from step 2. Pricing is never asked
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{"storeKey": "in", "email": "asha@example.com", "lines": [{"sku": "SCARF-RED", "quantity": 3}]}
+
+### Failing at step 1 or 2 instead: nothing was reserved, so nothing is compensated
+POST {{host}}/api/orders
+Content-Type: application/json
+X-Fail-At-Step: 2
+
+{"storeKey": "in", "email": "asha@example.com", "lines": [{"sku": "KURTA-M", "quantity": 1}]}

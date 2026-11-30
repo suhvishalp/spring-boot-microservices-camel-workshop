@@ -949,6 +949,11 @@ you use Git.
 
 ## Before the session
 
+**Stop the previous session's system first.** Run `./stop.sh` (Windows: `.\stop.cmd`) in the folder of the
+session you worked in last. Its processes keep their ports otherwise, and the run script would report today's
+services as up because the old ones answer its health check, while today's have failed with `Port … was
+already in use`.
+
 **You need** JDK 17 or newer, your IDE, and a running Docker engine with the `mysql:8.4` image, as installed
 with the course's [set-up guide](../../SETUP.md).
 
@@ -2086,7 +2091,7 @@ GET http://localhost:8083/actuator/circuitbreakerevents/inventory
 ```
 
 ```
-{"circuitBreakerEvents":[{"circuitBreakerName":"inventory","creationTime":"…","durationInMs":547,"errorMessage":"com.shopcentral.shared.domain.UpstreamException: inventory-service answered with status 500","stateTransition":null,"type":"ERROR"}, … ,{ … "stateTransition":"CLOSED_TO_OPEN","type":"STATE_TRANSITION"},{ … "type":"NOT_PERMITTED"}, … ]}
+{"circuitBreakerEvents":[{"circuitBreakerName":"inventory","creationTime":"…","durationInMs":547,"errorMessage":"com.shopcentral.shared.domain.UpstreamException: inventory-service answered with status 500","stateTransition":null,"type":"ERROR"}, … ,{ … "stateTransition":"State transition from CLOSED to OPEN","type":"STATE_TRANSITION"},{ … "type":"NOT_PERMITTED"}, … ]}
 ```
 
 Leave the system running.
@@ -2447,7 +2452,8 @@ client are enforced at the edge, per client, with the limit and the remaining bu
                     Remove-Item Env:SHOPCENTRAL_CHECKOUT_WHENINVENTORYISUNAVAILABLE
    ```
 
-   With `refuse`, a slow inventory-service (`{"delayMs": 1000}`) and `at_once 8`, the three that the
+   With `refuse`, a slow inventory-service (`{"delayMs": 1000}`), `at_once 5` first (it fills the breaker's
+   window; on an empty window eight at once open the breaker, see Lab 5) and then `at_once 8`, the three that the
    bulkhead turns away are `503` with `"detail":"Too many requests are waiting for inventory-service"` and
    `Retry-After: 1`. Then stop and start once more without the variable: the system you leave running
    accepts.
@@ -2495,6 +2501,7 @@ keeps running. Its starter is this session, finished.
 
 | Symptom | Cause and fix |
 |---|---|
+| The breaker stays `HALF_OPEN` although inventory-service is healthy again | The trial orders are answered `409` (out of stock or the daily limit), and a `409` is ignored by the breaker, so the trials never complete. Order another product or use another e-mail address, or reset the database (`docker compose down -v`, `up -d --wait`). `KURTA-M` (40 in stock, 3 per order) can run out by Lab 5 if you did the Challenges. |
 | `409` with `"detail":"Only 1 of KURTA-M available, 3 wanted"` for the order of today | The stock is used up: there are forty, and every order of today takes three. Order `KURTA-L` in its place, or start from fresh data: `./stop.sh`, `docker compose down -v`, `./run.sh`. |
 | `409` that mentions the daily limit | An e-mail address may place 25 orders in 24 hours, and yesterday's count. Use another address in the request, or start from fresh data as above. |
 | `docker compose up`: `port is already allocated`, or a service: `Port 8083 was already in use` | Something else holds the port; often a service of an earlier run. `./stop.sh` or `.\stop.cmd`, then look for stray `java` processes with `jps -lm`. For a port you cannot free, use the variables in [Before the session](#before-the-session), in every terminal. |

@@ -918,6 +918,11 @@ you use Git.
 
 ## Before the session
 
+**Stop the previous session's system first.** Run `./stop.sh` (Windows: `.\stop.cmd`) in the folder of the
+session you worked in last. Its processes keep their ports otherwise, and the run script would report today's
+services as up because the old ones answer its health check, while today's have failed with `Port … was
+already in use`.
+
 **You need** JDK 17 or newer, your IDE, Git on the command line, `curl`, and a running Docker engine with the
 images `mysql:8.4`, **`redis:7.4-alpine`** and `testcontainers/ryuk:0.14.0`, as installed with the course's
 [set-up guide](../../SETUP.md). Redis is new today: check with `docker image ls redis`.
@@ -1030,6 +1035,7 @@ to be built and started again. That is the step "restart the gateway" at the end
 
   ```
   kill $(cat .run/api-gateway.pid)
+  while kill -0 $(cat .run/api-gateway.pid) 2>/dev/null; do sleep 1; done
   ./mvnw -q package -DskipTests -pl api-gateway -am
   ./run.sh
   ```
@@ -1209,10 +1215,11 @@ Allow: GET, HEAD, PATCH, POST, PUT, DELETE, OPTIONS
 Content-Length: 0
 ```
 
-A `200`, and not one `Access-Control-` header: to a browser that is a refusal. And look at
-`logs/order-service.log`: the question travelled through the gateway to order-service, which answered what
-Spring MVC answers to any `OPTIONS`. The tempting fix is `@CrossOrigin` on that controller, and then on
-every controller of five services.
+A `200`, and not one `Access-Control-` header: to a browser that is a refusal. The gateway answered it
+without asking anyone (its log line says `answered by the gateway`), because no CORS rule exists yet: the
+answer is Spring's default for an `OPTIONS` request, and nothing in it allows the shop's origin. The tempting
+fix is `@CrossOrigin` on each controller, in five services; and a browser never sees those, because the
+preflight stops at the gateway.
 
 ### Concept
 
@@ -1353,7 +1360,7 @@ Invalid CORS request
 … [d32d3f3d-…] gateway.routes : GET /api/stores/in -> answered by the gateway -> 403 (0 ms)
 ```
 
-`logs/order-service.log` has no new line: the preflight for `/api/orders` never left the gateway. And a
+The preflight is still answered at the edge, now with the headers the browser needs. And a
 request without `Origin`, which is every `curl` line of the last five days, is answered as before, without
 an `Access-Control-Allow-Origin`.
 
@@ -1620,7 +1627,7 @@ grep -h "Rate limit NOT applied" logs/api-gateway.log        (Windows: findstr /
 ```
 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200
 {…,"status":"UP"}
-… WARN … c.s.gateway.ratelimit.RedisRateLimiter   : Rate limit NOT applied: Redis did not answer (Redis exception). Every request passes uncounted for 10 s
+… WARN … c.s.gateway.ratelimit.RedisRateLimiter   : Rate limit NOT applied: Redis did not answer (Redis exception; the text in the brackets varies, for example `Redis command timed out`). Every request passes uncounted for 10 s
 ```
 
 Sixteen requests, one warning, no `X-RateLimit-Remaining` on any answer, and the gateway is `UP`. The

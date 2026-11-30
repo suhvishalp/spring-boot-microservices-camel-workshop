@@ -1,0 +1,31 @@
+### Day 7 Session 1: Camel in catalog-service. Start: INFRA="mysql" START="config-server discovery-server catalog-service" ./run.sh
+@host = http://localhost:8081
+
+### Lab 1. The routes of the CamelContext, and whether each is started
+GET {{host}}/actuator/camelroutes
+
+### Camel is part of the service's health: camelHealth, and the two probes
+GET {{host}}/actuator/health
+
+### Labs 3 and 4 have no request: a feed arrives as a file. In a terminal, in the project's folder:
+###   cp feeds/northfield.json feeds/inbox/      (Windows: copy feeds\northfield.json feeds\inbox\)
+###   cp feeds/harbourline.xml feeds/inbox/
+###   cp feeds/broken.json feeds/inbox/
+### then look at logs/catalog-service.log (search for "feed-"), feeds/done/ and feeds/error/.
+
+### What northfield.json created: a draft product with two variants
+GET {{host}}/api/products/wool-jumper
+
+### What harbourline.xml created ...
+GET {{host}}/api/products/reading-lamp
+
+### ... and changed: two more variants of a product that was there
+GET {{host}}/api/products/cast-iron-pan
+
+### The same feed over HTTP still works: both ways end in SupplierFeedImporter.importFeed
+POST {{host}}/api/supplier-feeds/northfield
+Content-Type: application/json
+
+[
+  {"productKey": "wool-jumper", "name": "Wool Jumper", "brand": "Northfield", "categoryKey": "men", "sku": "JUMPER-XL", "variantName": "Size XL"}
+]

@@ -1,0 +1,38 @@
+### Start the system first: ./run.sh (Windows: run.cmd). This file talks to inventory-service.
+@host = http://localhost:8084
+
+### The stock of a SKU: on hand, reserved, and what is left to promise
+GET {{host}}/api/inventory/stock/KURTA-M
+
+### Hold stock for a checkout: 201. Copy the id into @reservation below
+POST {{host}}/api/inventory/reservations
+Content-Type: application/json
+
+{"reference": "by-hand-1", "lines": [{"sku": "KURTA-M", "quantity": 2}]}
+
+### The same reference again: 200 with the same reservation, and nothing is held twice
+POST {{host}}/api/inventory/reservations
+Content-Type: application/json
+
+{"reference": "by-hand-1", "lines": [{"sku": "KURTA-M", "quantity": 2}]}
+
+###
+@reservation = paste-the-id-here
+
+### The reservation
+GET {{host}}/api/inventory/reservations/{{reservation}}
+
+### Release it: 204, and the stock is back. Send it twice: 204 again
+DELETE {{host}}/api/inventory/reservations/{{reservation}}
+
+### More than there is (two red scarves): 409, and nothing is held
+POST {{host}}/api/inventory/reservations
+Content-Type: application/json
+
+{"reference": "by-hand-2", "lines": [{"sku": "KURTA-M", "quantity": 1}, {"sku": "SCARF-RED", "quantity": 3}]}
+
+### Health: the serviceDatabase indicator says "inventory"
+GET {{host}}/actuator/health
+
+### D5-S1 Lab 3. Release whatever is held under a reference: 204, whether something was held or not
+DELETE {{host}}/api/inventory/reservations?reference=by-hand-1

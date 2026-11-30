@@ -1,0 +1,44 @@
+### D5-S1 Lab 1: break inventory-service on purpose, while it runs. Start the system first: ./run.sh
+@host = http://localhost:8084
+
+### What is injected now: nothing, after every start
+GET {{host}}/actuator/faults
+
+### Every request of /api/inventory/** waits three seconds before it is done
+POST {{host}}/actuator/faults
+Content-Type: application/json
+
+{"delayMs": 3000}
+
+### ... try it: slow
+GET {{host}}/api/inventory/stock/KURTA-M
+
+### ... and the service still says it is healthy
+GET {{host}}/actuator/health
+
+### Every request fails with a 500
+POST {{host}}/actuator/faults
+Content-Type: application/json
+
+{"failureRate": 100}
+
+### Half of the requests fail
+POST {{host}}/actuator/faults
+Content-Type: application/json
+
+{"failureRate": 50}
+
+### The next four requests fail, then the switch turns itself off
+POST {{host}}/actuator/faults
+Content-Type: application/json
+
+{"failureRate": 100, "requests": 4}
+
+### The work is done, the answer is three seconds late (Lab 3: the caller gives up on a reservation that exists)
+POST {{host}}/actuator/faults
+Content-Type: application/json
+
+{"delayMs": 3000, "delayAt": "after", "requests": 1}
+
+### Off
+DELETE {{host}}/actuator/faults

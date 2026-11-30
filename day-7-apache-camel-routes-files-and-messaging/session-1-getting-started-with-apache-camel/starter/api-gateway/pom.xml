@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.shopcentral</groupId>
+    <artifactId>shopcentral-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>api-gateway</artifactId>
+  <name>ShopCentral api-gateway</name>
+  <description>Spring Cloud Gateway (server WebMVC): the single entry point. Port 8080, no database.</description>
+
+  <dependencies>
+    <!-- Our own starter. The gateway is a servlet application like every service, so it gets the same request
+         id filter, the same error contract and the same propagation of the request id on outgoing calls. -->
+    <dependency>
+      <groupId>com.shopcentral</groupId>
+      <artifactId>shopcentral-starter</artifactId>
+    </dependency>
+    <!-- The gateway, in its servlet variant ("server WebMVC"): routes with predicates and filters, in
+         configuration or in Java, forwarded with a RestClient. Its sibling,
+         spring-cloud-starter-gateway-server-webflux, is the reactive variant; see docs/gateway.md for why this
+         course uses this one. -->
+    <dependency>
+      <groupId>org.springframework.cloud</groupId>
+      <artifactId>spring-cloud-starter-gateway-server-webmvc</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.cloud</groupId>
+      <artifactId>spring-cloud-starter-config</artifactId>
+    </dependency>
+    <!-- lb://catalog-service: the registry's copy in this process, and the load balancer that picks from it. -->
+    <dependency>
+      <groupId>org.springframework.cloud</groupId>
+      <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.cloud</groupId>
+      <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+    </dependency>
+    <!-- D6-S2 Lab 2: the rate limiter keeps its buckets in Redis. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-redis</artifactId>
+    </dependency>
+    <!-- D6-S2 Lab 3: the gateway's CircuitBreaker filter needs an implementation; Resilience4j, as in
+         order-service (D5-S1). -->
+    <dependency>
+      <groupId>org.springframework.cloud</groupId>
+      <artifactId>spring-cloud-starter-circuitbreaker-resilience4j</artifactId>
+    </dependency>
+    <!-- RestClient.Builder with the application's customizers: the gateway forwards with it. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-restclient</artifactId>
+    </dependency>
+
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- The test support of every service: WireMock for the services behind the gateway, a small HTTP client. -->
+    <dependency>
+      <groupId>com.shopcentral</groupId>
+      <artifactId>shopcentral-testing</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>api-gateway</finalName>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <goals>
+              <goal>build-info</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

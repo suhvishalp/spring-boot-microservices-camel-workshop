@@ -1,0 +1,26 @@
+### D4-S2. Start the system first: ./run.sh, then ./second-catalog.sh (Windows: run.cmd, second-catalog.cmd).
+### The registry's dashboard: http://localhost:8761/
+@host = http://localhost:8083
+@registry = http://localhost:8761
+
+### What the registry knows: catalog-service has two instances
+GET {{registry}}/eureka/apps/CATALOG-SERVICE
+Accept: application/json
+
+### Six calls to http://catalog-service through the @LoadBalanced client: the two instances take turns
+GET {{host}}/api/diagnostics/catalog-instances?calls=6
+
+### The same six calls through the Feign client, which only knows the name "catalog-service"
+GET {{host}}/api/diagnostics/catalog-instances?calls=6&client=feign
+
+### A checkout: every service is found by name now. Its request id is in the logs of both catalogue instances
+POST {{host}}/api/orders
+Content-Type: application/json
+X-Request-Id: checkout-50
+
+{"storeKey": "in", "email": "asha@example.com", "lines": [{"sku": "KURTA-M", "quantity": 1}, {"sku": "SPEAKER-BLK", "quantity": 1}]}
+
+### Now kill the second instance without a goodbye: ./second-catalog.sh --kill (second-catalog.cmd --kill)
+### and send this every few seconds. Every second call fails until the registry has evicted the instance
+### (about 30 seconds) and order-service has heard of it (a few seconds more). docs/discovery.md has the timings.
+GET {{host}}/api/diagnostics/catalog-instances?calls=6

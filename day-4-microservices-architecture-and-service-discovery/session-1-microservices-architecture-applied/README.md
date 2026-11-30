@@ -843,6 +843,11 @@ after every lab if you use Git.
 
 ## Before the session
 
+**Stop the previous session's system first.** Run `./stop.sh` (Windows: `.\stop.cmd`) in the folder of the
+session you worked in last. Its processes keep their ports otherwise, and the run script would report today's
+services as up because the old ones answer its health check, while today's have failed with `Port … was
+already in use`.
+
 Do this part before 09:00; the first build takes a few minutes.
 
 **You need** JDK 17 or newer, your IDE, and a running Docker engine with the `mysql:8.4` image, as installed
@@ -1551,7 +1556,9 @@ two methods, `reserve` and `release`, and the second calls itself "the compensat
    ```
 
    Four tests pass: the happy path, and the failures at steps 1 and 2, where nothing had been written yet.
-   The five that fail all say the same: a `DELETE` was expected and never sent. This is the system at its
+   Four of the five that fail say the same: a `DELETE` was expected and never sent. The fifth,
+   `whenTheCompensationFailsTooTheReservationIsReportedAsStranded`, finds no `STRANDED` entry in the audit
+   trail, because nothing tries to undo the reservation yet. This is the system at its
    most dangerous, and it is how such code is usually shipped: it reserves, and it works whenever nothing
    goes wrong.
 

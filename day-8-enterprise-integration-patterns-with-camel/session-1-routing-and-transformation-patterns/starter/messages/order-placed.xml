@@ -1,0 +1,10 @@
+<orderPlaced>
+  <orderNumber>SC-9002</orderNumber>
+  <storeKey>uk</storeKey>
+  <email>meera@example.com</email>
+  <total>
+    <currencyCode>GBP</currencyCode>
+    <centAmount>4999</centAmount>
+  </total>
+  <placedAt>2026-12-09T09:30:00Z</placedAt>
+</orderPlaced>

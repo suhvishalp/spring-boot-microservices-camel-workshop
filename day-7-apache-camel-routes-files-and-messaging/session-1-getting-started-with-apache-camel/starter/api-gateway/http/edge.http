@@ -1,0 +1,63 @@
+### D6-S2: the edge. Start the system first: ./run.sh (Windows: run.cmd). Watch logs/api-gateway.log.
+@host = http://localhost:8080
+@inventory = http://localhost:8084
+
+### Lab 1. CORS: what a browser sends before a page of localhost:3000 may POST an order (a "preflight").
+### 200 from the gateway itself, with the Access-Control-* headers; order-service is not asked
+OPTIONS {{host}}/api/orders
+Origin: http://localhost:3000
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: content-type
+
+### The real request of that page: forwarded, and the answer says the page may read it
+GET {{host}}/api/products/cotton-kurta
+Origin: http://localhost:3000
+
+### A page from somewhere else: 403 "Invalid CORS request", and no service is asked
+GET {{host}}/api/products/cotton-kurta
+Origin: https://elsewhere.example
+
+### Lab 2. The rate limit: send this twelve times within two seconds. X-RateLimit-Remaining counts down from
+### 9; then 429 with Retry-After: 1. (In a terminal:
+###   for i in $(seq 1 16); do curl -s -o /dev/null -w "%{http_code} " -H "X-Client-Id: lab-1" localhost:8080/api/stores/in; done )
+GET {{host}}/api/stores/in
+X-Client-Id: lab-1
+
+### Another client has a bucket of its own
+GET {{host}}/api/stores/in
+X-Client-Id: lab-2
+
+### The buckets are keys in Redis:  docker compose exec redis redis-cli KEYS 'shopcentral:rate:*'
+### Redis down, the limiter lets requests pass:  docker compose stop redis   (then: docker compose start redis)
+
+### Lab 3. The stock badge of a product page, while inventory-service is well
+GET {{host}}/api/stock/KURTA-M
+
+### inventory-service fails every request ...
+POST {{inventory}}/actuator/faults
+Content-Type: application/json
+
+{"failureRate": 100}
+
+### ... and the page still gets an answer: 200, "known": false, X-Fallback: stock. Send it five times:
+### after the fourth the breaker is OPEN and inventory-service is not asked any more
+GET {{host}}/api/stock/KURTA-M
+
+### The breaker of the route
+GET {{host}}/actuator/circuitbreakers
+
+### The other route to the same service has no fallback: inventory-service's 500 as it is
+GET {{host}}/api/inventory/stock/KURTA-M
+
+### inventory-service is well again; ten seconds later the breaker is HALF_OPEN, two requests later CLOSED
+DELETE {{inventory}}/actuator/faults
+
+### Lab 4. An order through the gateway with an id of our own; then ./trace.sh edge-trace-1 (trace.cmd)
+POST {{host}}/api/orders
+Content-Type: application/json
+X-Request-Id: edge-trace-1
+
+{"storeKey": "in", "email": "asha@example.com", "lines": [{"sku": "KURTA-M", "quantity": 3}, {"sku": "SPEAKER-BLK", "quantity": 1}]}
+
+### What notification-service sent for it, read through the gateway
+GET {{host}}/api/notifications/confirmations?email=asha@example.com

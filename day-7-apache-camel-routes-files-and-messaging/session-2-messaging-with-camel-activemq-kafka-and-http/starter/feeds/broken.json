@@ -1,0 +1,4 @@
+{
+  "supplier": "northfield",
+  "items": [
+    {"productKey": "linen-shirt", "name": "Linen Shirt", "brand": "Northfield", "categoryKey": "men", "sku": "SHIRT-XXL", "variantName": "Size XXL"

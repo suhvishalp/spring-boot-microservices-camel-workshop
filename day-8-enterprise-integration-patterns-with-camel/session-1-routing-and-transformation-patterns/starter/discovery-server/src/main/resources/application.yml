@@ -1,0 +1,43 @@
+# discovery-server. DISCOVERY_PORT=18761 or --server.port=18761 moves it; the services find it through the
+# same variable.
+spring:
+  application:
+    name: discovery-server
+
+server:
+  port: ${DISCOVERY_PORT:8761}
+
+eureka:
+  instance:
+    hostname: localhost
+  client:
+    # A Eureka server is also a Eureka client: several servers register with each other to form a cluster.
+    # This one stands alone, so it neither registers with anybody nor fetches anybody's registry.
+    register-with-eureka: false
+    fetch-registry: false
+    service-url:
+      defaultZone: http://localhost:${server.port}/eureka/
+  server:
+    # --- The timings below are shortened for a classroom. Eureka's defaults assume a data centre where a
+    # --- minute more or less does not matter; in a lab nobody waits three minutes for an instance to disappear.
+    #
+    # How often the eviction task looks for leases that have expired. Default: 60000 (a minute).
+    eviction-interval-timer-in-ms: 5000
+    # GET /eureka/apps is answered from a copy of the registry that is refreshed this often. Default: 30000.
+    response-cache-update-interval-ms: 3000
+    # How often the clients are expected to renew; the server works out from it how many renewals a minute it
+    # should be seeing. Must match eureka.instance.lease-renewal-interval-in-seconds of the services. Default: 30.
+    expected-client-renewal-interval-seconds: 5
+    # Self-preservation. When fewer renewals arrive than renewal-percent-threshold (85%) of what is expected,
+    # the server assumes that the NETWORK is broken, not the instances, and stops evicting anybody. Right for
+    # a data centre, wrong for a demonstration with five instances, where one dead instance is already 20%
+    # of all renewals. Off by default here; EUREKA_SELF_PRESERVATION=true switches it on for the lab.
+    # Eureka's own default: true.
+    enable-self-preservation: ${EUREKA_SELF_PRESERVATION:false}
+    renewal-percent-threshold: 0.85
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

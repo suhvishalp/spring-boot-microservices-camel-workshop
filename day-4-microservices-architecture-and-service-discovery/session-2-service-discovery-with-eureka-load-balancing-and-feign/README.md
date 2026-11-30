@@ -791,7 +791,9 @@ Eureka's protection against this is **self-preservation**, and it is on by defau
   (`eureka.server.renewal-percent-threshold`).
 - When fewer arrive, it concludes that *the network* is at fault, not the instances, and **stops evicting
   anybody** until the renewals recover. The dashboard then shows, in red, "EMERGENCY! EUREKA MAY BE
-  INCORRECTLY CLAIMING INSTANCES ARE UP WHEN THEY'RE NOT".
+  INCORRECTLY CLAIMING INSTANCES ARE UP WHEN THEY'RE NOT". That text appears only once the registry has run
+  for five minutes (`eureka.server.wait-time-in-ms-when-sync-empty`); before that the dashboard shows no
+  warning at all.
 
 | Dashboard line | Meaning |
 |---|---|
@@ -995,9 +997,17 @@ you use Git.
 **You need** JDK 17 or newer, your IDE, and a running Docker engine with the `mysql:8.4` image, as installed
 with the course's [set-up guide](../../SETUP.md).
 
+**Stop this morning's system first** (`./stop.sh` or `stop.cmd` in the morning's copy). A service still
+running on its port answers the run script's health check in place of the new one, so the script reports it
+as up while the new one has failed with `Port … was already in use`.
+
 **Open the starter.** Copy this session's `starter/` folder to a place of your own **inside your home
 directory** (Colima and Rancher Desktop share only that with containers), and open the copy in your IDE as a
 Maven project. The starter is the previous session, finished, plus some code that is not today's lesson.
+
+In zsh (the macOS terminal), put addresses with `?` in quotes when you use `curl`:
+`curl "http://localhost:8083/api/diagnostics/catalog-instances?calls=6"`. Without the quotes zsh answers
+`no matches found`.
 
 **Start MySQL**, in the folder that holds `compose.yaml`:
 

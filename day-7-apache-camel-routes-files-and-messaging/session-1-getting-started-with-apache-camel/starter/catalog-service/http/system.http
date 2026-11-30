@@ -1,0 +1,53 @@
+@host = http://localhost:8081
+
+### Actuator: the endpoints that are exposed
+GET {{host}}/actuator
+
+### Health, with its components
+GET {{host}}/actuator/health
+
+### The two probes, and a group of our own
+GET {{host}}/actuator/health/liveness
+
+###
+GET {{host}}/actuator/health/readiness
+
+###
+GET {{host}}/actuator/health/storage
+
+### Our own health indicator: the database this application owns (it replaces GET /api/system/database)
+GET {{host}}/actuator/health/serviceDatabase
+
+### Info: info.* of application.yml, the build, the JVM, the operating system
+GET {{host}}/actuator/info
+
+### Our own endpoint
+GET {{host}}/actuator/catalog
+
+### ... with a selector
+GET {{host}}/actuator/catalog/DRAFT
+
+### An endpoint that is not exposed: 404
+GET {{host}}/actuator/env
+
+### Metrics: the names
+GET {{host}}/actuator/metrics
+
+### One request, measured: ask for a product first, then read its series
+GET {{host}}/api/products/cotton-kurta
+
+###
+GET {{host}}/actuator/metrics/http.server.requests?tag=uri:/api/products/{key}&tag=method:GET
+
+### Change a log level while the application runs
+POST {{host}}/actuator/loggers/com.shopcentral.catalog
+Content-Type: application/json
+
+{"configuredLevel": "DEBUG"}
+
+### Any request: the answer carries an X-Request-Id header
+GET {{host}}/api/stores
+
+### A request that brings its own id gets it back, and it is on the log lines of the request
+GET {{host}}/api/products/no-such-product
+X-Request-Id: catalog-42

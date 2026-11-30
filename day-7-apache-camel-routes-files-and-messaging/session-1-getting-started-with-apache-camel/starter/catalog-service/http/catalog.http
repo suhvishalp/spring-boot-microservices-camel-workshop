@@ -1,0 +1,26 @@
+### Start the system first: ./run.sh (Windows: run.cmd). This file talks to catalog-service.
+@host = http://localhost:8081
+
+### The stores
+GET {{host}}/api/stores
+
+### One store
+GET {{host}}/api/stores/in
+
+### The categories
+GET {{host}}/api/categories
+
+### Every product
+GET {{host}}/api/products
+
+### The products of a category and the categories below it
+GET {{host}}/api/products?category=fashion
+
+### One product with its variants
+GET {{host}}/api/products/cotton-kurta
+
+### A variant by its SKU, with its product: what order-service asks
+GET {{host}}/api/variants/KURTA-M
+
+### A product that does not exist: 404 as application/problem+json
+GET {{host}}/api/products/no-such-product
