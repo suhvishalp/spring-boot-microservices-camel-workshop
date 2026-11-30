@@ -972,6 +972,7 @@ open each lab.
 | 12:55 | Lab 3, steps 4 to 7: the cipher text goes into the repository (10) |
 | 13:05 | Lab 4 (25) |
 | 13:30 | Ship it and wrap-up (10) |
+| 13:40 | Closing recap (5) |
 | 13:45 | The day's checkpoint |
 
 The break comes 60 minutes into the session, in the middle of Lab 3, after step 3. Leave the system running
@@ -1948,16 +1949,16 @@ Five commits: the history of who changed the discount and who changed it back. T
   set it to its default.
 - **One request, one instance.** With a second catalogue instance running there would be two requests to
   send, to 8081 and to 8091.
-- **A refresh while the config server is down** answers `[]` with `200`, after the retries (sixteen
-  seconds in our run). "No keys" then does not mean "no change"; the log has the six failed attempts.
+- **A refresh while the config server is down** answers `[]` with `200`, after the retries (about
+  fifteen seconds in our runs). "No keys" then does not mean "no change"; the log has the six failed attempts.
 - **A refresh is not free.** Ours took three seconds, the Eureka client registered again (the
   `DiscoveryClient … registration status: 204` line right after `Refreshed keys`), and the circuit breaker's
   counters started from zero: the two failed calls before the refresh did not count towards the four that
-  opened it.
+  opened it. A breaker that is `OPEN` is closed again by a refresh.
 - **Rebuilding is lazy.** An invalid new value does not show in the answer to the refresh. It shows at the
   next use of the bean.
-- **`RefreshFromGitTest` fails with an empty list of keys after thirteen seconds:** `CONFIG_PORT` is set in
-  the terminal. See [Troubleshooting](#troubleshooting).
+- **`RefreshFromGitTest` fails with an empty list of keys:** `CONFIG_PORT` is set in the terminal. It fails
+  at once if your own config server runs on that port, and after about thirteen seconds if nothing does. See [Troubleshooting](#troubleshooting).
 - **Forgotten `--build`:** `curl -X POST …/actuator/refresh` answers with the keys and the rule stays at 5%.
   The JAR is the one from Lab 3, without the refresh scope.
 
@@ -2108,7 +2109,7 @@ settings come from the repository you built today. Its starter is this session, 
 | `POST /actuator/refresh` answers `[]` | Nothing that this service has changed. Did you commit? In the right folder, `local-config-repo/`? Does `GET http://localhost:8888/<service>/default` show the new value? If the request took a quarter of a minute, the config server is down. |
 | The refresh lists the key and the bulk rule still says 5% | Lab 4 step 3 is not done (the rule reads the record), or the JAR is older than the code. |
 | `RefreshScopeTest` fails with `expected: "8% …" but was: "5% …"` | The same, in the test: step 3. |
-| `RefreshFromGitTest`: both tests fail after about thirteen seconds each with `Expecting KeySet: [] to contain: […]` | `CONFIG_PORT` is set in the terminal (or in the IDE's run configuration). The test starts a config server on a free port and passes that port on the command line; during the refresh the environment variable wins and the client asks at your port. Unset it for the tests (`unset CONFIG_PORT`, PowerShell `Remove-Item Env:CONFIG_PORT`), or use a second terminal. |
+| `RefreshFromGitTest`: both tests fail (at once, or after about thirteen seconds each) with `Expecting KeySet: [] to contain: […]` | `CONFIG_PORT` is set in the terminal (or in the IDE's run configuration). The test starts a config server on a free port and passes that port on the command line; during the refresh the environment variable wins and the client asks at your port. Unset it for the tests (`unset CONFIG_PORT`, PowerShell `Remove-Item Env:CONFIG_PORT`), or use a second terminal. |
 | A test of a service fails with `Config data resource 'file [../config-repo/application.yml]' … cannot be found` | The test runs with another working directory than the module's folder. From Maven it is right by itself; in the IDE set the working directory of the run configuration to the module. |
 | A test in pricing-service fails with `No Scope registered for scope name 'refresh'` | A hand-made test context without the refresh scope. `Slices.pricing()` in the tests adds `RefreshAutoConfiguration` for that reason; do the same in a slice of your own. |
 | After `--reset`, a refresh reports keys you did not expect | The reset took your commits of Lab 4 away, so 8% became 5% again. That is the reset working. |
