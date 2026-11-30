@@ -1057,7 +1057,7 @@ that comparison is the point of the session and must not be skipped.
 
 ### Problem
 
-Place an order (the first request of `order-service/http/order-events.http`, or):
+Place an order (the order request of `order-service/http/order-events.http`, which uses the request id `events-1`, or):
 
 ```
 curl -i -X POST http://localhost:8083/api/orders -H "Content-Type: application/json" -H "X-Request-Id: before-1" -d '{"storeKey": "in", "email": "asha@example.com", "lines": [{"sku": "KURTA-M", "quantity": 3}, {"sku": "SPEAKER-BLK", "quantity": 1}]}'
@@ -1505,7 +1505,8 @@ type.) Allow it in
 Commit (`git -C local-config-repo commit -am "Routes may be stopped"`), restart notification-service, stop the
 route (`204`), place an order, look at the queue (*Pending* 1, *Consumers* 0), start the route
 (`…/order-placed-from-activemq/start`, `204`): the confirmation appears. What can an operator do with this that
-stopping the service cannot? Undo it with `git -C local-config-repo revert --no-edit HEAD`. (D8-S2 makes it the
+stopping the service cannot? Undo it with `git -C local-config-repo revert --no-edit HEAD` and restart notification-service once more;
+the setting only changes at a restart. (D8-S2 makes it the
 configuration of the course.)
 
 ### In the real world
@@ -1782,6 +1783,10 @@ requestId:kafka-1,orderNumber:SC-1007,Content-Type:application/json	SC-1007	{"or
 …
 Processed a total of 2 messages
 ```
+
+The counts and offsets in this lab depend on how many order events went over Kafka before on your
+machine. On a topic used for the first time in this lab you see one record fewer here, and the offsets below
+are one lower; the lag, which is what this lab is about, is the same.
 
 (Followed by a `TimeoutException` from the tool when `--timeout-ms` ends: that is how it stops.) Kafka's headers
 allow a hyphen: `Content-Type` arrives as it was set. Each `docker compose exec` of a Kafka tool starts a JVM in
@@ -2154,11 +2159,10 @@ dead letters.
    +--------------+------------------+--------+-------------------+----------------------------+--------------+
    ```
 
-   Nineteen lines in six logs. Read the times: notification-service's `taken from the queue` (`.937`) is a
-   millisecond *earlier* than order-service's `sent to the queue` (`.938`), because the sender logs after the
-   broker has acknowledged, and by then the receiver had the message already. The catalogue answered the route's
-   call at `.943`, and the shopper's `201` left the gateway at `.948`, after the confirmation: the broker is not
-   in the shopper's way. With notification-service stopped, the same trace ends at
+   Nineteen lines in six logs. Read the times, but do not expect the same order as ours: the sender logs after
+   the broker has acknowledged, and the receiver works on its own thread, so `taken from the queue` can come a
+   millisecond before or after `sent to the queue`, and the shopper's `201` can leave the gateway before or
+   after the confirmation is written. That is the point: the broker is not in the shopper's way. With notification-service stopped, the same trace ends at
    order-service, and the confirmation follows minutes later, under the same id. The fourth catalogue line is
    Lab 5's call. Without a script: Lab 4 of Day 6, steps 4 to 6, with the id of your request.
 
@@ -2230,6 +2234,7 @@ catalog-service; the order events stay as you leave them. Its starter is this se
 
 | Symptom | Cause and fix |
 |---|---|
+| `./run.sh` says a service is already running and starts nothing, right after you stopped it | The old process had not finished stopping (with Kafka it can take seven seconds). Wait until it is gone, then run again: `while kill -0 $(cat .run/<service>.pid) 2>/dev/null; do sleep 1; done; ./run.sh`. |
 | The first build fails in order-service or notification-service with an error about pulling `apache/activemq-classic:6.2.0` or `apache/kafka:4.4.0` | The image is not on the machine and there is no network. `docker pull` it with a network; the set-up guide lists both. |
 | `docker compose up` for ActiveMQ: `port is already allocated` for 61616 or 8161 | Another broker or program uses the port. `ACTIVEMQ_PORT=16161` and `ACTIVEMQ_CONSOLE_PORT=18161` in every terminal you use (PowerShell `$env:…`), then the run script. |
 | Kafka: `port is already allocated` for 9092 | `KAFKA_PORT=19192` in every terminal, then the run script. The tools keep using `localhost:19092` inside the container. |
