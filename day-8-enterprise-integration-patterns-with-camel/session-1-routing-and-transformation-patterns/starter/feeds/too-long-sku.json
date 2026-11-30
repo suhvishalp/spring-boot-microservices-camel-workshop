@@ -1,0 +1,5 @@
+{"supplier": "northfield", "items": [
+  {"productKey": "rain-cape", "name": "Rain Cape", "brand": "Northfield", "categoryKey": "men", "sku": "CAPE-M", "variantName": "Size M"},
+  {"productKey": "rain-cape", "name": "Rain Cape", "brand": "Northfield", "categoryKey": "men", "sku": "CAPE-L-THIS-SKU-IS-LONGER-THAN-THE-SIXTY-FOUR-CHARACTERS-THE-CATALOGUE-HAS-ROOM-FOR", "variantName": "Size L"},
+  {"productKey": "rain-cape", "name": "Rain Cape", "brand": "Northfield", "categoryKey": "men", "sku": "CAPE-XL", "variantName": "Size XL"}
+]}

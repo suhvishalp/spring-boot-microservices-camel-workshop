@@ -1,0 +1,47 @@
+### Day 7 Session 2: the order events leave order-service through a Camel route, to ActiveMQ (or Kafka).
+### Start: ./run.sh   (or the lighter start in run.sh's comment: no gateway, no Kafka)
+@host = http://localhost:8083
+@notification = http://localhost:8087
+@activemq = http://localhost:8161
+
+### Lab 1. The sender route: order-events-to-activemq, from direct://order-placed
+GET {{host}}/actuator/camelroutes
+
+### Place an order under a request id of your own. 201; in logs/order-service.log:
+###   [events-1] order-events-to-activemq : OrderPlaced SC-1001 sent to the queue shopcentral.orders.placed
+POST {{host}}/api/orders
+Content-Type: application/json
+X-Request-Id: events-1
+
+{"storeKey": "in", "email": "asha@example.com", "lines": [{"sku": "KURTA-M", "quantity": 3}, {"sku": "SPEAKER-BLK", "quantity": 1}]}
+
+### The outbox still has every event of this run
+GET {{host}}/api/order-events
+
+### Lab 2. notification-service took the message from the queue: the confirmations, newest first.
+### The row has the request id of the order above (it crossed the queue in a header) and the store's name.
+GET {{notification}}/api/notifications/confirmations?email=asha@example.com
+
+### The queue in the broker's console: open http://localhost:8161 in a browser (admin / admin),
+### "Manage ActiveMQ broker", then "Queues": shopcentral.orders.placed with its counters.
+### Stop notification-service, place an order, and "Number Of Pending Messages" is 1; start it again and it is 0.
+
+### Lab 2, by hand: a message put on the queue through the broker's REST API (the JSON of messages/order-placed.json)
+POST {{activemq}}/api/message/shopcentral.orders.placed?type=queue
+Authorization: Basic admin admin
+Content-Type: text/plain
+
+{"orderNumber": "SC-9001", "storeKey": "in", "email": "asha@example.com", "total": {"currencyCode": "INR", "centAmount": 789412}, "placedAt": "2026-12-09T09:30:00Z"}
+
+### Lab 3, by hand: the same queue, an XML message (messages/order-placed.xml)
+POST {{activemq}}/api/message/shopcentral.orders.placed?type=queue
+Authorization: Basic admin admin
+Content-Type: text/plain
+
+<orderPlaced><orderNumber>SC-9002</orderNumber><storeKey>uk</storeKey><email>meera@example.com</email><total><currencyCode>GBP</currencyCode><centAmount>4999</centAmount></total><placedAt>2026-12-09T09:30:00Z</placedAt></orderPlaced>
+
+### Both were confirmed
+GET {{notification}}/api/notifications/confirmations/SC-9001
+
+###
+GET {{notification}}/api/notifications/confirmations/SC-9002
