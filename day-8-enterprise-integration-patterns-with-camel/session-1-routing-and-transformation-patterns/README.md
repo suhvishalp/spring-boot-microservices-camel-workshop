@@ -1668,7 +1668,7 @@ one summary per feed, with completion by size and by timeout; the checkout gets 
 routing slip and as a dynamic router; and the routes get what a production route needs: configuration that
 is read at the right moment, a stand-alone Camel application beside the Spring Boot one, a logging context
 that survives threads, redelivery and a dead-letter folder for the item that cannot be stored, and a test
-of a route with its endpoints replaced. Its starter is this session, finished.
+of a route with its endpoints replaced. Its starter is this session, finished, plus the code Session 2 pre-builds for its own labs.
 
 ## Troubleshooting
 
@@ -1698,6 +1698,6 @@ of a route with its endpoints replaced. Its starter is this session, finished.
 | `docker compose up`: `port is already allocated` for 3306 | Another MySQL runs on the machine. `MYSQL_PORT=13306` in every terminal you use (PowerShell: `$env:MYSQL_PORT=13306`), then the run script. |
 | A service does not start; its log ends with `Could not locate PropertySource and the fail fast property is set` | The config server is not running or was started after the service. `./stop.sh`, then the light start again. |
 | Windows: `run.cmd` starts nothing, or `stop.cmd` leaves processes behind | The scripts were not tested on Windows. Use the by-hand way of [Before the session](#before-the-session); `jps -lm` lists what is running and `taskkill /PID <id> /F` ends one. Tell the trainer what the script printed. |
-| You are stuck and the room has moved on | Every lab ends green. Ask the trainer for the finished state of the lab you are in, or start the next session from its own starter: it is this session, finished. |
+| You are stuck and the room has moved on | Every lab ends green. Copy the step's code blocks from this guide, or pair with a neighbour who is green; the trainer helps you catch up at the break. The finished code of the session is in the `solution` folder on the `solution` branch, but parts of it only work once every lab is done. The next session starts from its own starter, so nothing is lost. |
 
 <!-- /portal:hands-on-lab -->

@@ -2217,6 +2217,6 @@ starter is this session, finished.
 | Tests: `Could not find a valid Docker environment` | The Docker engine is not running, or Testcontainers cannot find it. **Colima:** from the terminal the build finds Colima by itself (a Maven profile in the parent `pom.xml` switches on when `~/.colima/default/docker.sock` exists). For tests run **from the IDE**, set two environment variables in the run configuration: `DOCKER_HOST=unix://<your home>/.colima/default/docker.sock` and `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock`. |
 | A client test fails with `EOF reached while reading` on a POST | `ClientProperties.requestFactory()` was changed and no longer forces HTTP/1.1; see Lab 3, Watch out. |
 | The IDE shows errors that the terminal build does not | Reload the Maven project; the starter has five modules and the IDE may have imported it before the first build. The terminal build is the truth. |
-| You are stuck and the room has moved on | Every lab ends green. Ask the trainer for the finished state of the lab you are in, or start the next session from its own starter: it is this session, finished. |
+| You are stuck and the room has moved on | Every lab ends green. Copy the step's code blocks from this guide, or pair with a neighbour who is green; the trainer helps you catch up at the break. The finished code of the session is in the `solution` folder on the `solution` branch, but parts of it only work once every lab is done. The next session starts from its own starter, so nothing is lost. |
 
 <!-- /portal:hands-on-lab -->

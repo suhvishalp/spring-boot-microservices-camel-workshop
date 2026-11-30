@@ -1749,6 +1749,6 @@ break if you have not.
 | `./run.sh` starts all eight processes | `START` is not set in this terminal (each terminal has its own variables). Stop with `./stop.sh`, set `INFRA` and `START`, start again. |
 | PowerShell: Maven reports an unknown lifecycle phase such as `.failIfNoSpecifiedTests=false` | The `-D` argument was split at the dot. Put it in double quotes. |
 | PowerShell: `curl` prints an object, or fails on `-H` | `curl` is an alias there. Use `curl.exe`, the `http/` file or Postman. |
-| You are stuck and the room has moved on | Every lab ends green. Ask the trainer for the finished state of the lab you are in, or start the next session from its own starter: it is this session, finished. |
+| You are stuck and the room has moved on | Every lab ends green. Copy the step's code blocks from this guide, or pair with a neighbour who is green; the trainer helps you catch up at the break. The finished code of the session is in the `solution` folder on the `solution` branch, but parts of it only work once every lab is done. The next session starts from its own starter, so nothing is lost. |
 
 <!-- /portal:hands-on-lab -->
