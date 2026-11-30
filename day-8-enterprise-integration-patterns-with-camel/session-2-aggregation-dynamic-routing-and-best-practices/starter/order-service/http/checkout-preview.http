@@ -1,0 +1,49 @@
+### Day 8 Session 2, Labs 2 and 3: a checkout preview, as a routing slip and as a dynamic router.
+### Start: ./run.sh (order-service needs catalog-service and pricing-service; nothing is reserved or stored)
+@host = http://localhost:8083
+
+### Lab 2, the routing slip. "steps" in the answer is the way the request took: store, catalog, pricing.
+### logs/order-service.log: Preview for store in: the slip is direct:preview-store,direct:preview-catalog,direct:preview-pricing
+POST {{host}}/api/checkout/preview
+Content-Type: application/json
+
+{"storeKey": "in", "email": "asha@example.com", "lines": [{"sku": "KURTA-M", "quantity": 3}, {"sku": "SPEAKER-BLK", "quantity": 1}]}
+
+### Another store, another slip (shopcentral.checkout.preview.store-steps.uk): store, catalog, limit, pricing
+POST {{host}}/api/checkout/preview
+Content-Type: application/json
+
+{"storeKey": "uk", "email": "meera@example.com", "lines": [{"sku": "BOOK-JAVA-PB", "quantity": 1}]}
+
+### A SKU that is not on sale: "orderable": false after the second step, and the slip still visits the third
+POST {{host}}/api/checkout/preview
+Content-Type: application/json
+
+{"storeKey": "in", "lines": [{"sku": "RAINCOAT-M", "quantity": 1}]}
+
+### Lab 3, the dynamic router. The same order: its total is above 5,000.00, so a fourth step is added: limit
+POST {{host}}/api/checkout/preview/adaptive
+Content-Type: application/json
+
+{"storeKey": "in", "email": "asha@example.com", "lines": [{"sku": "KURTA-M", "quantity": 3}, {"sku": "SPEAKER-BLK", "quantity": 1}]}
+
+### A small order: three steps, the limit is not asked
+POST {{host}}/api/checkout/preview/adaptive
+Content-Type: application/json
+
+{"storeKey": "in", "email": "asha@example.com", "lines": [{"sku": "KURTA-M", "quantity": 1}]}
+
+### Not on sale: store, catalog, refused. The router stops where the slip went on.
+POST {{host}}/api/checkout/preview/adaptive
+Content-Type: application/json
+
+{"storeKey": "in", "lines": [{"sku": "RAINCOAT-M", "quantity": 1}]}
+
+### An unknown store: store, refused
+POST {{host}}/api/checkout/preview/adaptive
+Content-Type: application/json
+
+{"storeKey": "atlantis", "lines": [{"sku": "KURTA-M", "quantity": 1}]}
+
+### The routes: checkout-preview, checkout-preview-adaptive and the five steps, beside order-events-to-activemq
+GET {{host}}/actuator/camelroutes

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A feed for Day 8: its items take three different ways. harbourline has agreed to deliver home, kitchen,
+     books and audio (config-repo/catalog-service.yml).
+       the kettle (kitchen) and the guide (books)   accepted: imported, and one line each in the audit log
+       the radio (audio)                            a reviewed category: put into feeds/review, not imported
+       the parasol (garden)                         no agreement for garden: rejected by the route -->
+<catalogue supplier="harbourline">
+  <product code="enamel-kettle" title="Enamel Kettle" brand="Harbourline" category="kitchen">
+    <variant sku="KETTLE-RED" label="Red"/>
+    <variant sku="KETTLE-BLUE" label="Blue"/>
+  </product>
+  <product code="harbour-radio" title="Harbour Radio" brand="Harbourline" category="audio">
+    <variant sku="RADIO-DAB" label="DAB+"/>
+  </product>
+  <product code="lighthouse-guide" title="A Guide to Lighthouses" brand="Harbourline Press" category="books">
+    <variant sku="BOOK-LIGHT-HB" label="Hardback"/>
+  </product>
+  <product code="beach-parasol" title="Beach Parasol" brand="Harbourline" category="garden">
+    <variant sku="PARASOL-2M" label="2 m"/>
+  </product>
+</catalogue>

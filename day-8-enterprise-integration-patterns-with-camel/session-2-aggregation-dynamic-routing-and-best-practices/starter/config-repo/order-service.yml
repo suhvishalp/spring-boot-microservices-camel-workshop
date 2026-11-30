@@ -1,0 +1,188 @@
+# order-service: what only this service needs. More specific than application.yml, so what is in both is taken
+# from here.
+spring:
+  datasource:
+    hikari:
+      # How long a request waits for a database connection from the pool before it fails. Hikari's default: 30 s.
+      connection-timeout: 3000
+      # A checkout can hold two connections at a moment: one for the order's transaction and one for the audit
+      # entry, which is written in a transaction of its own (REQUIRES_NEW). The rate limiter lets ten checkouts
+      # in per second (resilience4j.ratelimiter.instances.checkout below), so Hikari's default of ten
+      # connections can run out under a burst, and a request then fails after connection-timeout. Twice the
+      # rate limit, and a little.
+      maximum-pool-size: 24
+  transaction:
+    # A transaction that is still open after this long is rolled back. Spring's default: none.
+    default-timeout: 5s
+
+spring.cloud:
+  loadbalancer:
+    cache:
+      # The load balancer keeps the list of a service's instances this long before it asks the (local copy of
+      # the) registry again. Spring Cloud's default: 35s. Shortened with the other timings.
+      ttl: 5s
+  openfeign:
+    client:
+      config:
+        # For every Feign client: the same two timeouts as shopcentral.clients.*, in milliseconds.
+        default:
+          connect-timeout: 1000
+          read-timeout: 2000
+        # ... and one client's own. The name is the one in @FeignClient(name = ...).
+        catalog-service:
+          read-timeout: 1000
+  circuitbreaker:
+    resilience4j:
+      # Left alone, Spring Cloud CircuitBreaker does two more things to every protected call: it runs the call
+      # on a thread of a pool of its own, and it cuts it off after ONE second (a Resilience4j TimeLimiter).
+      # Both are switched off here. The HTTP clients' read timeouts are the time limit, and the call stays on
+      # the request's thread: the request id lives in that thread's logging context, and on another thread the
+      # call would go out without it.
+      disable-thread-pool: true
+      disable-time-limiter: true
+    bulkhead:
+      resilience4j:
+        # The same for its built-in bulkhead (a thread pool): HttpExchangeInventory uses a semaphore bulkhead
+        # from the registry, explicitly.
+        enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # The shared list, what Resilience4j shows (D5-S1), and Camel's routes (D7-S2).
+        include: health,info,metrics,loggers,mappings,refresh,circuitbreakers,circuitbreakerevents,retries,retryevents,bulkheads,ratelimiters,camelroutes
+  health:
+    circuitbreakers:
+      # /actuator/health gets a component "circuitBreakers" with the state of every breaker that asks for it
+      # (register-health-indicator below).
+      enabled: true
+
+# Fault tolerance (D5-S1). Every retry, circuit breaker, bulkhead and rate limiter has a name; the code asks
+# for it by that name, and everything about its behaviour is here.
+resilience4j:
+  retry:
+    instances:
+      # Lookups in the catalogue: GETs, safe to repeat.
+      catalog:
+        # Attempts, not retries: 3 means the first try and two more.
+        max-attempts: 3
+        # Backoff: wait 200 ms before the second attempt, 400 ms before the third ...
+        wait-duration: 200ms
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 2
+        # ... and jitter: each wait is somewhere between half and one and a half times that, at random, so that
+        # a hundred requests that failed together do not all come back in the same millisecond.
+        enable-randomized-wait: true
+        randomized-wait-factor: 0.5
+        # Which failures are worth another attempt. A 404 is not.
+        retry-exception-predicate: com.shopcentral.order.shared.infrastructure.WorthRetrying
+      # Reserving and releasing stock: a POST and a DELETE, safe to repeat because inventory-service makes them
+      # so (the reference is an idempotency key).
+      inventory:
+        max-attempts: 3
+        wait-duration: 200ms
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 2
+        enable-randomized-wait: true
+        randomized-wait-factor: 0.5
+        retry-exception-predicate: com.shopcentral.order.shared.infrastructure.WorthRetrying
+  circuitbreaker:
+    instances:
+      inventory:
+        # CLOSED: calls pass and are counted. The window is the last 10 calls ...
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        # ... and nothing is concluded from fewer than 4.
+        minimum-number-of-calls: 4
+        # OPEN when half of them failed: no call is made, the caller is answered at once.
+        failure-rate-threshold: 50
+        # A call slower than this counts as slow, and when all calls in the window are slow the breaker opens too.
+        slow-call-duration-threshold: 1500ms
+        slow-call-rate-threshold: 100
+        # After this long, HALF_OPEN: a few calls are let through to see how the service is ... (default: 60 s;
+        # short for a classroom)
+        wait-duration-in-open-state: 10s
+        automatic-transition-from-open-to-half-open-enabled: true
+        # ... this many. If half of them fail, OPEN again; otherwise CLOSED.
+        permitted-number-of-calls-in-half-open-state: 2
+        # "Not enough stock" is an answer, not a failure of the service: it must not open the breaker.
+        ignore-exceptions:
+          - com.shopcentral.shared.domain.ConflictException
+          - com.shopcentral.shared.domain.NotFoundException
+          # A call the bulkhead turned away never reached inventory-service: it says nothing about its health.
+          # Counted as failures, eight checkouts at once could open the breaker on an otherwise empty window.
+          - io.github.resilience4j.bulkhead.BulkheadFullException
+        register-health-indicator: true
+        # How many events /actuator/circuitbreakerevents keeps.
+        event-consumer-buffer-size: 20
+  bulkhead:
+    instances:
+      # At most this many checkouts wait for inventory-service at the same time; one more is refused at once
+      # (max-wait-duration 0) instead of taking another of Tomcat's threads.
+      inventory:
+        max-concurrent-calls: 5
+        max-wait-duration: 0
+  ratelimiter:
+    instances:
+      # The checkout routes of this service, all callers together: so many per period; one more is refused at
+      # once (timeout-duration 0) with a 429.
+      checkout:
+        limit-for-period: 10
+        limit-refresh-period: 1s
+        timeout-duration: 0
+
+info:
+  app:
+    name: order-service
+    description: Carts, checkout and orders of ShopCentral
+
+shopcentral:
+  # The services this one calls, by NAME: the host of each URL is a service's name in the registry, and the
+  # load balancer puts an instance's host and port in its place for every request. (Until D4-S1 these were
+  # http://localhost:8081 and so on: one fixed address per service, and no place for a second instance.)
+  clients:
+    catalog:
+      base-url: http://catalog-service
+      # A lookup by key: an answer that takes longer than a second is not coming.
+      read-timeout: 1s
+      # Which client the checkout uses to look a SKU up: http-exchange or feign. They do the same.
+      client: feign
+    pricing:
+      base-url: http://pricing-service
+    inventory:
+      base-url: http://inventory-service
+    # How long to wait for a connection, and for an answer, for every service that does not say otherwise
+    # above. The defaults of the HTTP clients themselves are "for ever".
+    connect-timeout: 1s
+    read-timeout: 2s
+  # The order events (D7-S2). After an order is stored, OrderPlaced leaves this service as a JSON message,
+  # through a Camel route. Where to is decided here:
+  order-events:
+    # activemq: to the queue below, on ActiveMQ. kafka: to the topic below, on Kafka. One of the two routes
+    # exists, the other is not even built (ActiveMqOrderEventRoute, KafkaOrderEventRoute). notification-service
+    # has the same setting and must say the same. Changing it needs a restart.
+    transport: activemq
+    queue: shopcentral.orders.placed
+    topic: shopcentral.orders.placed
+  order:
+    # Orders one e-mail address may place within 24 hours.
+    daily-limit: 25
+  checkout:
+    # A teaching aid, never a production setting: with it, a request with the header X-Fail-At-Step: 3 makes
+    # the checkout fail at that step (1 catalog, 2 inventory, 3 pricing, 4 order), to watch what happens next.
+    fault-injection: true
+    # What a checkout does when inventory-service cannot be asked (it is down, too slow, or its circuit breaker
+    # is open). accept: the order is taken without a reservation, status AWAITING_STOCK. refuse: 503 with
+    # Retry-After. A business decision; see CheckoutFlow, step 2.
+    when-inventory-is-unavailable: accept
+    # D8-S2 Labs 2 and 3: the checkout preview (POST /api/checkout/preview). The steps a preview goes
+    # through are a ROUTING SLIP, written here: for every store, and for one store a list of its own.
+    preview:
+      steps: store,catalog,pricing
+      store-steps:
+        # In the UK store the daily order limit is part of every preview.
+        uk: store,catalog,limit,pricing
+      # The adaptive preview (POST /api/checkout/preview/adaptive, a DYNAMIC ROUTER) asks about the daily
+      # limit only when the total is above this many minor units.
+      limit-above: 500000

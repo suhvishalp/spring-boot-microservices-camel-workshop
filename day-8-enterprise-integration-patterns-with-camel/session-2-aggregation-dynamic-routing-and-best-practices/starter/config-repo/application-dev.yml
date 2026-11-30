@@ -1,0 +1,8 @@
+# The profile "dev", for every service: --spring.profiles.active=dev (RUN_ARGS=--spring.profiles.active=dev ./run.sh).
+# Only what differs from application.yml.
+logging:
+  level:
+    com.shopcentral: DEBUG
+    # Every SQL statement Hibernate sends, and the values bound to its parameters.
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE

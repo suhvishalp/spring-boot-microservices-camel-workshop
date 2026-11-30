@@ -1,0 +1,75 @@
+### Days 7 and 8, the supplier feed: Camel in catalog-service.
+### Start: INFRA="mysql" START="config-server discovery-server catalog-service" ./run.sh
+@host = http://localhost:8081
+
+### Lab 1. The routes of the CamelContext, and whether each is started
+GET {{host}}/actuator/camelroutes
+
+### Camel is part of the service's health: camelHealth, and the two probes
+GET {{host}}/actuator/health
+
+### Labs 3 and 4 have no request: a feed arrives as a file. In a terminal, in the project's folder:
+###   cp feeds/northfield.json feeds/inbox/      (Windows: copy feeds\northfield.json feeds\inbox\)
+###   cp feeds/harbourline.xml feeds/inbox/
+###   cp feeds/broken.json feeds/inbox/
+### then look at logs/catalog-service.log (search for "feed-"), feeds/done/ and feeds/error/.
+
+### What northfield.json created: a draft product with two variants
+GET {{host}}/api/products/wool-jumper
+
+### What harbourline.xml created ...
+GET {{host}}/api/products/reading-lamp
+
+### ... and changed: two more variants of a product that was there
+GET {{host}}/api/products/cast-iron-pan
+
+### The same feed over HTTP still works: both ways end in SupplierFeedImporter.importFeed
+POST {{host}}/api/supplier-feeds/northfield
+Content-Type: application/json
+
+[
+  {"productKey": "wool-jumper", "name": "Wool Jumper", "brand": "Northfield", "categoryKey": "men", "sku": "JUMPER-XL", "variantName": "Size XL"}
+]
+
+### Day 8 Session 1. One file route now, and a route per step: supplier-feed-file, supplier-feed, supplier-feed-item,
+### supplier-feed-accepted, -import, -audit, -review, -rejected
+GET {{host}}/actuator/camelroutes
+
+### In a terminal: cp feeds/harbourline-autumn.xml feeds/inbox/   then, in logs/catalog-service.log, one
+### "feed-audit" line per item: ACCEPTED (twice the kettle, once the book), REVIEW (the radio), REJECTED (the parasol).
+### Accepted and imported:
+GET {{host}}/api/products/enamel-kettle
+
+### Put aside for review, feeds/review/harbourline-RADIO-DAB.json, and therefore not in the catalogue: 404
+GET {{host}}/api/products/harbour-radio
+
+### cp feeds/unsupported.csv feeds/empty.json feeds/inbox/   the first ends in feeds/error (otherwise), the second in feeds/done (a warning)
+
+### Day 8 Session 2, Lab 1. The summaries of the feeds that were handled, newest first: one per feed, put together by
+### the aggregator. completedBy is "size" (every item reported back) or "timeout" (one never did).
+GET {{host}}/api/supplier-feeds/summaries
+
+### Lab 4, error handling. cp feeds/too-long-sku.json feeds/inbox/   The second item cannot be stored: three attempts
+### (two "On delivery attempt" warnings more), then "DEAD LETTER" and feeds/dead-letter/northfield-CAPE-L-....json. The
+### other two items are imported, the file is in feeds/done, and ten seconds later the summary above says
+### "received": 2 of "expected": 3, "completedBy": "timeout".
+GET {{host}}/api/products/rain-cape
+
+### Lab 4, dynamic configuration: stop the file route while the service runs ... (204; without the Content-Type
+### header Actuator answers 415)
+POST {{host}}/actuator/camelroutes/supplier-feed-file/stop
+Content-Type: application/json
+
+### ... its status is Stopped, the others are Started. cp feeds/northfield.json feeds/inbox/ : the file stays there.
+GET {{host}}/actuator/camelroutes
+
+### Start it again: the file is taken within a second.
+POST {{host}}/actuator/camelroutes/supplier-feed-file/start
+Content-Type: application/json
+
+### One route in detail
+GET {{host}}/actuator/camelroutes/supplier-feed-file/info
+
+### Lab 4, stand-alone: ./feed-agent.sh in a terminal (Windows: feed-agent.cmd), then
+###   cp feeds/northfield.json feeds/agent/outbox/
+### The agent posts the feed to POST /api/supplier-feeds/northfield and prints the catalogue's report.

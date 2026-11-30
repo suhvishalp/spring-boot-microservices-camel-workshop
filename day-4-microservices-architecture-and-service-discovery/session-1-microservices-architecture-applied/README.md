@@ -843,6 +843,11 @@ after every lab if you use Git.
 
 ## Before the session
 
+**Stop the previous session's system first.** Run `./stop.sh` (Windows: `.\stop.cmd`) in the folder of the
+session you worked in last. Its processes keep their ports otherwise, and the run script would report today's
+services as up because the old ones answer its health check, while today's have failed with `Port … was
+already in use`.
+
 Do this part before 09:00; the first build takes a few minutes.
 
 **You need** JDK 17 or newer, your IDE, and a running Docker engine with the `mysql:8.4` image, as installed

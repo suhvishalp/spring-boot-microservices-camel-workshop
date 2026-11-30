@@ -1,0 +1,19 @@
+# inventory-service: what only this service needs.
+management:
+  endpoints:
+    web:
+      exposure:
+        # The shared list, and the fault switch (/actuator/faults, D5-S1).
+        include: health,info,metrics,loggers,mappings,refresh,faults
+
+info:
+  app:
+    name: inventory-service
+    description: Stock and reservations of ShopCentral
+
+shopcentral:
+  fault-injection:
+    # A teaching aid, never a production setting. With it, /actuator/faults can make every request of
+    # /api/inventory/** slow or failing while the service runs (D5-S1). Nothing is injected until somebody
+    # asks for it there: the switch is off at every start.
+    enabled: true

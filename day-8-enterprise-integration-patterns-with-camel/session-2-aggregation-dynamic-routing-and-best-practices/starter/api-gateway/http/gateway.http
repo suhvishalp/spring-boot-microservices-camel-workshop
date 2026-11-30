@@ -1,0 +1,58 @@
+### D6-S1: the gateway, the single entry point. Start the system first: ./run.sh (Windows: run.cmd), and for
+### the canary route ./second-catalog.sh. Watch logs/api-gateway.log: one "gateway.routes" line per request.
+@host = http://localhost:8080
+
+### Lab 1. A predicate on the PATH: the catalogue's routes. X-Served-By still names the service's instance
+GET {{host}}/api/products/cotton-kurta
+
+### ... pricing-service
+GET {{host}}/api/pricing/discount-rules
+
+### ... inventory-service
+GET {{host}}/api/inventory/stock/KURTA-M
+
+### ... order-service: a checkout through the gateway, with a request id of our own choosing
+POST {{host}}/api/orders
+Content-Type: application/json
+X-Request-Id: edge-42
+
+{"storeKey": "in", "email": "asha@example.com", "lines": [{"sku": "KURTA-M", "quantity": 3}, {"sku": "SPEAKER-BLK", "quantity": 1}]}
+
+### A predicate on a QUERY parameter: a search is a route of its own (X-Gateway-Route: catalog-search)
+GET {{host}}/api/products?q=kurta
+
+### A predicate on a HEADER: with X-Canary: true the second catalogue instance answers (X-Served-By: ...:8091)
+GET {{host}}/api/products/cotton-kurta
+X-Canary: true
+
+### A predicate on the METHOD: a supplier feed can be sent in ...
+POST {{host}}/api/supplier-feeds/northfield
+Content-Type: application/json
+
+[{"productKey": "linen-shirt", "name": "Linen Shirt", "brand": "Northfield", "categoryKey": "men", "sku": "SHIRT-XL", "variantName": "Size XL"}]
+
+### ... and nothing else: a GET matches no route. 404 from the gateway; catalog-service is not asked
+GET {{host}}/api/supplier-feeds/northfield
+
+### No route at all: 404 in the error contract, from the gateway itself
+GET {{host}}/api/nothing-here
+
+### Lab 2. A filter that rewrites the path: /api/stock/{sku} outside, /api/inventory/stock/{sku} inside
+GET {{host}}/api/stock/KURTA-M
+
+### A filter that removes a request header: X-Fail-At-Step does nothing through the gateway (201) ...
+POST {{host}}/api/orders
+Content-Type: application/json
+X-Fail-At-Step: 3
+
+{"storeKey": "in", "email": "asha@example.com", "lines": [{"sku": "PAN-26", "quantity": 1}]}
+
+### The request id: without one, the gateway makes it; the same id is in every service's log
+GET {{host}}/api/stores/in
+
+### An id that is not usable is replaced, and the services get the replacement
+GET {{host}}/api/stores/in
+X-Request-Id: not an id!
+
+### The gateway's own health
+GET {{host}}/actuator/health

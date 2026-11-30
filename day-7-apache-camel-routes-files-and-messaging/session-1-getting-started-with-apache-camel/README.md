@@ -710,6 +710,11 @@ you use Git.
 
 ## Before the session
 
+**Stop the previous session's system first.** Run `./stop.sh` (Windows: `.\stop.cmd`) in the folder of the
+session you worked in last. Its processes keep their ports otherwise, and the run script would report today's
+services as up because the old ones answer its health check, while today's have failed with `Port … was
+already in use`.
+
 **You need** JDK 17 or newer, your IDE, Git on the command line, `curl`, and a running Docker engine with the
 images `mysql:8.4`, `redis:7.4-alpine` and `testcontainers/ryuk:0.14.0`, as installed with the course's
 [set-up guide](../../SETUP.md). There is **no new image today**: Camel is a library inside catalog-service.
@@ -1320,7 +1325,7 @@ the file into a `SupplierFeed`, and the importer is called). Today's route calls
 
    One second after the copy (the read lock watched the size once), three lines under one request id, the
    importer's own line among them. The rejected item is the garden chair: the category `garden` does not exist.
-   If your database has seen this feed before (yesterday's `dev` profile imported it at start-up), the numbers are
+   If your database has seen this feed before (your database imported this feed on an earlier day (for example with the `dev` profile)), the numbers are
    `0 created, 0 updated, 4 unchanged, 1 rejected`, which is just as right. The folders:
 
    ```
