@@ -992,7 +992,7 @@ The shop: http://localhost:8080/api/products  (the gateway; give it ten seconds 
 
 **The gateway's loop: restart only the gateway.** Today every change is in one module. Do not stop seven
 JVMs for it: stop the gateway, build its module, and call `run` again, which starts only what is not
-running. On our machine the three lines took eight seconds.
+running. On our machine the lines took about nine seconds; the second waits until the old gateway has really stopped, without it `run` finds it still running.
 
 ```
 macOS, Linux:    kill $(cat .run/api-gateway.pid)
