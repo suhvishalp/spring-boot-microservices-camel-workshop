@@ -785,7 +785,9 @@ Acceptance criteria:
 
 ## Before the session
 
-Do these five steps before the session starts; they take about ten minutes, most of it downloads.
+Do these five steps before the session starts, in the break before it; they take about ten minutes, most of it
+downloads. First stop the Session 1 application if it is still running (Ctrl+C in its terminal): it holds
+port 8080, which this session needs.
 
 **1. Copy the starter and open it.** Work in a copy, so that `git pull` never conflicts with your changes.
 Keep the copy below your home folder and avoid spaces in the path. Then open the copied folder in your IDE as
