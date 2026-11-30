@@ -632,6 +632,11 @@ you use Git.
 
 ## Before the session
 
+**Stop the previous session's system first.** Run `./stop.sh` (Windows: `.\stop.cmd`) in the folder of the
+session you worked in last. Its processes keep their ports otherwise, and the run script would report today's
+services as up because the old ones answer its health check, while today's have failed with `Port … was
+already in use`.
+
 **You need** JDK 17 or newer, your IDE, Git on the command line, `curl`, and a running Docker engine with the
 images `mysql:8.4`, `apache/activemq-classic:6.2.0` and `testcontainers/ryuk:0.14.0`, as installed with the
 course's [set-up guide](../../SETUP.md) (Redis and Kafka only for the checkpoint's full start). No new image
@@ -1509,7 +1514,7 @@ deadLetterReason: Not a usable order-placed message: orderNumber, storeKey, an e
 ```
 
 **The receiver stopped with an order waiting:** stop `204`; the order `SC-1001` is placed (`201`); its
-confirmation is `404` while the route is stopped, and the message waits in the queue (the console shows
+confirmation is `404` while the route is stopped, and the message waits in the queue (see the console,
 *Queues*, `shopcentral.orders.placed`); start `204`, and a moment later
 
 ```
