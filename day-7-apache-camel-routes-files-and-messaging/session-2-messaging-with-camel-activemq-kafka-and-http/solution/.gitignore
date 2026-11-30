@@ -1,0 +1,16 @@
+target/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.log
+.env
+logs/
+.run/
+# The configuration repository config-repo.sh makes: a Git repository of its own.
+local-config-repo/
+# The supplier feed's folders (D7-S1): what is dropped into the inbox, and where Camel moves it.
+feeds/inbox/*
+!feeds/inbox/.gitkeep
+feeds/done/
+feeds/error/

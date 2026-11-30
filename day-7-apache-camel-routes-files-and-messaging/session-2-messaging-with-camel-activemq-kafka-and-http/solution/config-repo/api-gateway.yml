@@ -1,0 +1,83 @@
+# api-gateway: what only the gateway needs. Its routes are not here: they belong to its code
+# (api-gateway/src/main/resources/application.yml, or routes/JavaRoutes).
+management:
+  endpoints:
+    web:
+      exposure:
+        # The shared list, and the gateway's circuit breaker (D6-S2 Lab 3).
+        include: health,info,metrics,loggers,mappings,refresh,circuitbreakers,circuitbreakerevents
+  endpoint:
+    health:
+      group:
+        readiness:
+          # The shared file names the database checks every service has. The gateway has no database.
+          include: readinessState
+  health:
+    redis:
+      # The gateway works without Redis (the rate limiter lets requests pass), so a Redis that is down must
+      # not make the gateway report DOWN.
+      enabled: false
+    circuitbreakers:
+      enabled: true
+
+spring.cloud:
+  circuitbreaker:
+    resilience4j:
+      # As in order-service (D5-S1): the protected call stays on the request's thread, where the request id
+      # is, and is not cut off after Spring Cloud CircuitBreaker's own one second.
+      disable-thread-pool: true
+      disable-time-limiter: true
+    bulkhead:
+      resilience4j:
+        enabled: false
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      # The breaker of the route "stock" (GET /api/stock/{sku}).
+      stock:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 4
+        failure-rate-threshold: 50
+        # A stock badge that takes longer than a second is not worth waiting for: when every call is that
+        # slow, the breaker opens too, and the product page gets the fallback at once.
+        slow-call-duration-threshold: 1s
+        slow-call-rate-threshold: 100
+        wait-duration-in-open-state: 10s
+        automatic-transition-from-open-to-half-open-enabled: true
+        permitted-number-of-calls-in-half-open-state: 2
+        register-health-indicator: true
+        event-consumer-buffer-size: 20
+
+info:
+  app:
+    name: api-gateway
+    description: The single entry point of ShopCentral
+
+shopcentral:
+  gateway:
+    # How long the gateway waits for a connection to a service, and for its answer. The read timeout is longer
+    # than any service's patience with the services it calls: a checkout against a slow inventory-service takes
+    # order-service about nine seconds (D5-S1), and the gateway must not give up before order-service does.
+    connect-timeout: 1s
+    read-timeout: 15s
+    # CORS, once, for every route (D6-S2 Lab 1): the pages that may call the API from a browser. An origin is
+    # scheme, host and port. A storefront in development would run on one of these.
+    cors:
+      allowed-origins:
+        - http://localhost:3000
+        - http://localhost:5173
+      allowed-methods: GET, POST, PUT, DELETE
+      allowed-headers: Content-Type, Accept, X-Request-Id
+      # What a page's script may read from an answer; a browser hides everything else.
+      exposed-headers: X-Request-Id, Location, Retry-After
+      max-age: 30m
+    # The rate limit per client (D6-S2 Lab 2): a bucket of burst-capacity tokens, refilled at replenish-rate
+    # tokens a second. Change them here, commit, POST :8080/actuator/refresh: no restart.
+    rate-limit:
+      enabled: true
+      replenish-rate: 5
+      burst-capacity: 10
+      # After a failure of Redis every request passes uncounted for this long before Redis is asked again.
+      redis-pause: 10s

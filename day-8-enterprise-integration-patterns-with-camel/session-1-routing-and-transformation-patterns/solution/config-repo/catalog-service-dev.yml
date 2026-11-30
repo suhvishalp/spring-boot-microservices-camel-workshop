@@ -1,0 +1,5 @@
+# catalog-service with the profile "dev": on top of application-dev.yml.
+shopcentral:
+  feed:
+    # While developing, the status of the feed folders every five seconds instead of every thirty.
+    status-period: 5s

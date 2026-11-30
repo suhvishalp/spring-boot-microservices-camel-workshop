@@ -7,7 +7,7 @@
 GET {{inventory}}/api/inventory/stock/KURTA-M
 
 ### A checkout that works, with a request id of our own choosing. Then look for checkout-42 in the four logs
-### (logs/*.log): four "step" lines in order-service, one line in each of the other three services.
+### (logs/*.log): six lines in order-service, three in catalog-service, two in inventory-service, one in pricing-service.
 POST {{host}}/api/orders
 Content-Type: application/json
 X-Request-Id: checkout-42

@@ -1,0 +1,35 @@
+# catalog-service: what only this service needs. More specific than application.yml, so what is in both is
+# taken from here.
+management:
+  endpoints:
+    web:
+      exposure:
+        # The shared list, this service's own endpoint (/actuator/catalog, D3-S1), and from D7-S1 Camel's:
+        # GET /actuator/camelroutes lists the routes of the CamelContext, their state and their counters.
+        include: health,info,metrics,loggers,mappings,refresh,catalog,camelroutes
+  endpoint:
+    health:
+      group:
+        storage:
+          include: db,serviceDatabase,diskSpace
+  info:
+    os:
+      enabled: true
+
+info:
+  app:
+    name: catalog-service
+    description: Stores, categories, products and variants of ShopCentral
+    owner: platform-team
+
+# The supplier feed (D7-S1). The Camel routes read these with {{shopcentral.feed.inbox}} placeholders.
+shopcentral:
+  feed:
+    # The folder a supplier's feed files are dropped into, relative to the folder the service is started in
+    # (run.sh starts it in the project's folder). Imported files go to feeds/done, unreadable ones to
+    # feeds/error. Camel creates the folders.
+    inbox: feeds/inbox
+    # How long the file routes wait between two looks at the inbox.
+    poll-delay: 1s
+    # How often the route feed-inbox-status looks at the three folders. It logs when something has changed.
+    status-period: 30s

@@ -1,0 +1,101 @@
+# The infrastructure of the course. MySQL 8.4, one server with one database per service; from D6-S2 Redis, for
+# the gateway's rate limiter; from D7-S2 the two message brokers of the Camel days, ActiveMQ Classic and Kafka.
+#
+#   docker compose up -d                  start all four
+#   docker compose up -d mysql activemq   start some (run.sh: INFRA="mysql activemq" ./run.sh)
+#   docker compose down                   stop, keep the data
+#   docker compose down -v                stop and delete the data
+#
+# Port 3306 taken on your machine? MYSQL_PORT=13306 docker compose up -d, and start the services with the
+# same MYSQL_PORT (run.sh and run.cmd do both). The same for Redis with REDIS_PORT, for ActiveMQ with
+# ACTIVEMQ_PORT and ACTIVEMQ_CONSOLE_PORT, and for Kafka with KAFKA_PORT.
+name: sbmc
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_USER: ${MYSQL_USER:-shopcentral}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-shopcentral}
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # Scripts here run once, when the data volume is empty.
+      - ./docker/mysql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # No volume: the rate limiter's buckets live for seconds, and an empty Redis is a correct one.
+  redis:
+    image: redis:7.4-alpine
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # ActiveMQ Classic 6: a JMS broker. Queues are made when they are first used. No volume: a message that waits
+  # in a queue survives a restart of the container (docker compose stop/start), and is gone with it (down).
+  #   61616  the broker (OpenWire): tcp://localhost:61616, user admin, password admin
+  #   8161   the web console: http://localhost:8161  (admin / admin), "Manage ActiveMQ broker", then Queues
+  activemq:
+    image: apache/activemq-classic:6.2.0
+    environment:
+      # The accounts of the broker and of the console. Classroom values; the services read the same variables.
+      ACTIVEMQ_CONNECTION_USER: ${ACTIVEMQ_USER:-admin}
+      ACTIVEMQ_CONNECTION_PASSWORD: ${ACTIVEMQ_PASSWORD:-admin}
+      ACTIVEMQ_WEB_USER: ${ACTIVEMQ_USER:-admin}
+      ACTIVEMQ_WEB_PASSWORD: ${ACTIVEMQ_PASSWORD:-admin}
+      # The image's default heap is 1 GB. A classroom broker needs a quarter of that.
+      ACTIVEMQ_OPTS_MEMORY: -Xms64M -Xmx256M
+    ports:
+      - "127.0.0.1:${ACTIVEMQ_PORT:-61616}:61616"
+      - "127.0.0.1:${ACTIVEMQ_CONSOLE_PORT:-8161}:8161"
+    healthcheck:
+      # The broker's port answers. (The image has no curl.)
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/61616'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Kafka 4 in KRaft mode: one node that is broker and controller, no ZooKeeper. Topics are made when they are
+  # first used. No volume: the log is gone with the container.
+  kafka:
+    image: apache/kafka:4.4.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      # Two doors. PLAINTEXT (9092) is for the services on this machine: the broker tells them to come back to
+      # localhost and the port published below, so a moved KAFKA_PORT has to be said here too. TOOLS (19092)
+      # is for Kafka's own command-line tools run INSIDE the container (docker compose exec kafka ...), where
+      # "localhost:<KAFKA_PORT>" would lead nowhere once the port is moved.
+      KAFKA_LISTENERS: PLAINTEXT://:9092,TOOLS://:19092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:${KAFKA_PORT:-9092},TOOLS://localhost:19092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,TOOLS:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      # One broker: every internal topic has one copy.
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      # The image's default heap is 1 GB.
+      KAFKA_HEAP_OPTS: -Xms128m -Xmx384m
+    ports:
+      - "127.0.0.1:${KAFKA_PORT:-9092}:9092"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/9092'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  mysql-data:

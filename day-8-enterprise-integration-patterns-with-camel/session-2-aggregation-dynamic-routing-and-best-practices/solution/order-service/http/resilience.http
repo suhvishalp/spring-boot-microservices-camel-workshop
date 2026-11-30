@@ -1,0 +1,78 @@
+### D5-S1: fault tolerance. Start the system first: ./run.sh (Windows: run.cmd). This file talks to
+### order-service and switches faults on in inventory-service; watch logs/order-service.log while you send.
+@host = http://localhost:8083
+@inventory = http://localhost:8084
+
+### --- Lab 1 and 2: a slow inventory. Every request there now waits three seconds ...
+POST {{inventory}}/actuator/faults
+Content-Type: application/json
+
+{"delayMs": 3000}
+
+### ... and a checkout does not wait three seconds for it: each attempt is cut off by the read timeout (2 s).
+### Three attempts, then the order is taken without a reservation: about nine seconds, "AWAITING_STOCK". Send
+### it three times: the third is answered at once, the circuit breaker has opened (Lab 4)
+POST {{host}}/api/orders
+Content-Type: application/json
+X-Request-Id: slow-1
+
+{"storeKey": "in", "email": "asha@example.com", "lines": [{"sku": "KURTA-M", "quantity": 3}, {"sku": "SPEAKER-BLK", "quantity": 1}]}
+
+### --- Lab 3: the lost answer. inventory reserves, and answers three seconds late, once ...
+POST {{inventory}}/actuator/faults
+Content-Type: application/json
+
+{"delayMs": 3000, "delayAt": "after", "requests": 1}
+
+### ... the first attempt times out, the retry sends the same reference and gets the same reservation: 201,
+### "status": "PLACED", and KURTA-M is reserved once, not twice (log: retry 'inventory': attempt 1 failed)
+POST {{host}}/api/orders
+Content-Type: application/json
+X-Request-Id: retry-1
+
+{"storeKey": "in", "email": "asha@example.com", "lines": [{"sku": "KURTA-M", "quantity": 3}, {"sku": "SPEAKER-BLK", "quantity": 1}]}
+
+### The stock: "reserved" went up by three
+GET {{inventory}}/api/inventory/stock/KURTA-M
+
+### What the retries did
+GET {{host}}/actuator/retryevents
+
+### --- Lab 4: the circuit breaker. Its state before: CLOSED
+GET {{host}}/actuator/circuitbreakers
+
+### inventory fails every request
+POST {{inventory}}/actuator/faults
+Content-Type: application/json
+
+{"failureRate": 100}
+
+### Send this FOUR times. Each takes about a second (three attempts). After the fourth the breaker is OPEN
+### (log: circuit breaker 'inventory': CLOSED -> OPEN). Send it a fifth time: answered at once, inventory is
+### not asked (log: circuit breaker 'inventory' is open: call not made)
+POST {{host}}/api/orders
+Content-Type: application/json
+X-Request-Id: breaker-1
+
+{"storeKey": "in", "email": "asha@example.com", "lines": [{"sku": "KURTA-M", "quantity": 3}, {"sku": "SPEAKER-BLK", "quantity": 1}]}
+
+### The state now: OPEN, failureRate 100.0%
+GET {{host}}/actuator/circuitbreakers
+
+### The same in health, under components.circuitBreakers; order-service itself is still UP
+GET {{host}}/actuator/health
+
+### inventory is well again. Nobody tells the breaker: wait ten seconds and look again: HALF_OPEN
+DELETE {{inventory}}/actuator/faults
+
+### Its history: STATE_TRANSITION, NOT_PERMITTED, ERROR, SUCCESS. After two orders that work: CLOSED
+GET {{host}}/actuator/circuitbreakerevents/inventory
+
+### --- Lab 5: the bulkhead and the rate limiter
+GET {{host}}/actuator/bulkheads
+
+###
+GET {{host}}/actuator/ratelimiters
+
+### The audit trail: DEGRADED for every order that was taken without a reservation
+GET {{host}}/api/order-attempts

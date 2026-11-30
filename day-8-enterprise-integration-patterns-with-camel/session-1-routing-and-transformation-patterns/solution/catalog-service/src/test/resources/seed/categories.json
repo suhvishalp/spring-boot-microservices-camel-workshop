@@ -1,0 +1,10 @@
+[
+  {"key": "fashion", "name": "Fashion", "parentKey": null},
+  {"key": "women", "name": "Women", "parentKey": "fashion"},
+  {"key": "men", "name": "Men", "parentKey": "fashion"},
+  {"key": "electronics", "name": "Electronics", "parentKey": null},
+  {"key": "audio", "name": "Audio", "parentKey": "electronics"},
+  {"key": "home", "name": "Home", "parentKey": null},
+  {"key": "kitchen", "name": "Kitchen", "parentKey": "home"},
+  {"key": "books", "name": "Books", "parentKey": null}
+]

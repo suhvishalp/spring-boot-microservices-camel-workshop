@@ -1,0 +1,45 @@
+# notification-service: what only this service needs.
+info:
+  app:
+    name: notification-service
+    description: Order confirmations of ShopCentral
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # The shared list, and Camel's: GET /actuator/camelroutes lists the routes and their state.
+        include: health,info,metrics,loggers,mappings,refresh,camelroutes
+  endpoint:
+    # D8-S2 Lab 4: POST /actuator/camelroutes/{routeId}/stop and .../start. A receiver route that is stopped
+    # consumes nothing: the messages wait in the queue until it is started again.
+    camelroutes:
+      read-only: false
+
+shopcentral:
+  # The order events (D7-S2). order-service has the same three settings; the two must agree.
+  order-events:
+    # activemq: this service consumes the queue below. kafka: it reads the topic below. One of the two
+    # receiver routes exists (ActiveMqOrderPlacedRoute, KafkaOrderPlacedRoute). Changing it needs a restart.
+    transport: activemq
+    queue: shopcentral.orders.placed
+    topic: shopcentral.orders.placed
+    # Kafka only: the consumer group. Every instance of this service is in it, so each record is handled by
+    # one of them; another service that wants the same events reads them under a group of its own.
+    group: notification-service
+    # D8-S2 Lab 4. A message whose handling failed is tried again this often, the first time after this long
+    # (doubled each time), and then put on the dead-letter queue (or topic) of this name, as it arrived.
+    redeliveries: 3
+    redelivery-delay: 1s
+    dead-letter: shopcentral.orders.placed.dead
+  notification:
+    # Lab 5: the route asks the catalogue for the store's name, over HTTP (GET /api/stores/{key}). By its own
+    # port: a Camel route does not resolve service names in the registry.
+    catalog-url: http://localhost:${CATALOG_PORT:8081}
+
+camel:
+  component:
+    http:
+      # How long the route waits for the catalogue (milliseconds). The component's defaults are three minutes.
+      connect-timeout: 1000
+      response-timeout: 2000

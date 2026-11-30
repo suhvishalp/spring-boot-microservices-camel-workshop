@@ -1,0 +1,5 @@
+# notification-service: what only this service needs.
+info:
+  app:
+    name: notification-service
+    description: Order confirmations of ShopCentral
