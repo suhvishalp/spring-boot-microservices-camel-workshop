@@ -2152,6 +2152,6 @@ dead one costs and for how long. Its starter is this session, finished.
 | `./mvnw verify -pl inventory-service` fails with `Could not find artifact com.shopcentral:shopcentral-starter` | `-am` is missing: the modules it needs are built in the same run, never installed. |
 | PowerShell: `curl` prints an object, or fails on `-H` | `curl` is an alias there. Use `curl.exe`, the `http/` files or Postman. |
 | The Mermaid drawing in `docs/architecture.md` shows as text | The preview of your IDE does not render Mermaid. GitHub does; or paste the block into <https://mermaid.live>. The drawing on paper is a full answer. |
-| You are stuck and the room has moved on | Every lab ends green. Ask the trainer for the finished state of the lab you are in, or start Session 2 from its own starter: it is this session, finished. |
+| You are stuck and the room has moved on | Every lab ends green. Copy the step's code blocks from this guide, or pair with a neighbour who is green; the trainer helps you catch up at the break. The finished code of the session is in the `solution` folder on the `solution` branch, but parts of it only work once every lab is done. Session 2 starts from its own starter, so nothing is lost. |
 
 <!-- /portal:hands-on-lab -->

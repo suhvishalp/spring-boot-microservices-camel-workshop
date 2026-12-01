@@ -1164,8 +1164,8 @@ On Windows, send the bodies from the `.http` file or Postman, or in PowerShell:
 ### Challenge
 
 Give the store `in` a slip of its own that checks the daily limit after pricing, by configuration only. What
-must you run before order-service sees it, and why does `/actuator/refresh` not do? (Hint: the itinerary
-reads the properties per preview, the route does not.) Undo it before Ship it.
+must you run before order-service sees it, and why does `/actuator/refresh` not do? (Hint: the preview's
+settings are a record, which a refresh cannot rebind; a restart reads them again.) Undo it before Ship it.
 
 ### In the real world
 
@@ -1409,8 +1409,9 @@ request id on every thread's lines, and `log-mask` hides secrets. Recap in
    (PowerShell: `curl.exe`, with `"@messages/not-an-order.json"` in quotes.) The second request *takes* the
    message from the queue; to look without taking, use the console, *Queues*, `shopcentral.orders.placed.dead`.
    Then stop the receiver route as you stopped the file route
-   (`…:8087/actuator/camelroutes/order-placed-from-activemq/stop`), place an order with the first request of
-   `order-service/http/checkout.http`, look for its confirmation (`GET :8087/api/notifications/confirmations/<order number>`,
+   (`…:8087/actuator/camelroutes/order-placed-from-activemq/stop`), place an order (any order request of
+   `order-service/http/checkout.http`; ours below was for `ravi@example.com` with the request id `d8s2-wait-1`,
+   so your number, e-mail, total and request id differ), look for its confirmation (`GET :8087/api/notifications/confirmations/<order number>`,
    `404`), start the route, and look again.
 
 6. **Read and run: Camel stand-alone.** Open `feed-agent/`: `FeedAgent.java` (the whole application is
@@ -1551,7 +1552,8 @@ resident with `-Xmx64m`.
 
 - **`POST /actuator/camelroutes/{id}/stop` needs `Content-Type: application/json`**, even with no body;
   without it the answer is `415`.
-- **A stopped route turns `/actuator/health` to `503`.** `./run.sh` waits on that endpoint: start the route
+- **A stopped route turns `/actuator/health` to `503`**, in whichever service it lives (catalog-service for the
+  feed, notification-service for the receiver). `./run.sh` waits on that endpoint: start the route
   again before you restart anything with the script, or the script reports the service as not up.
 - **`{{…}}` is resolved when the route is built.** Change `summary-timeout` or `redeliveries` in the
   configuration repository and `POST /actuator/refresh`: the running route keeps the old value until a
@@ -1855,6 +1857,7 @@ site; for Camel, its documentation of each EIP, which has the options this cours
 
 | Symptom | Cause and fix |
 |---|---|
+| `RefreshFromGitTest` fails in `clean verify` with an empty list of keys | `CONFIG_PORT` is set in that terminal. Unset it for the build (`unset CONFIG_PORT`; PowerShell `Remove-Item Env:CONFIG_PORT`); set port variables only in the terminal that runs the system. |
 | No summary line for a feed, ever | The route `supplier-feed-summary` is missing (Lab 1, step 2), or the running JAR is older: restart catalog-service. |
 | Every summary is `INCOMPLETE (closed by timeout)` with `0 of N` or fewer outcomes than items | A way does not send to `OUTCOME`: Lab 1, step 3 has three places. |
 | `NullPointerException` in `FeedSummaryStrategy` | The first outcome of a group has `summary == null`: Lab 1, step 1's `if`. |
@@ -1881,6 +1884,6 @@ site; for Camel, its documentation of each EIP, which has the options this cours
 | PowerShell: Maven reports an unknown lifecycle phase such as `.failIfNoSpecifiedTests=false` | Put the `-D` argument in double quotes. |
 | PowerShell: `curl` prints an object or fails on `-H` | Type `curl.exe`, or use the `http/` files or Postman. |
 | Windows: `run.cmd`, `stop.cmd` or `feed-agent.cmd` misbehaves | The scripts were not tested on Windows. Use the by-hand way of [Before the session](#before-the-session); `jps -lm` lists what runs and `taskkill /PID <id> /F` ends one. |
-| You are stuck and the room has moved on | Every lab ends green. Ask the trainer for the finished state of the lab you are in. |
+| You are stuck and the room has moved on | Every lab ends green. Copy the step's code blocks from this guide, or pair with a neighbour who is green; the trainer helps you catch up at the break. The finished code of the session is in the `solution` folder on the `solution` branch, but parts of it only work once every lab is done. |
 
 <!-- /portal:hands-on-lab -->

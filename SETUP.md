@@ -273,6 +273,27 @@ cd day-1-spring-core-and-spring-boot\session-2-spring-boot-starters-auto-configu
 
 It ends with `BUILD SUCCESS`.
 
+**And the libraries of the later days** (Spring Cloud from Day 4, Camel, ActiveMQ and Kafka clients from
+Day 7). This builds the last session's starter without running its tests, which downloads everything the
+course uses; nothing needs to be running. Go back to the repository folder first:
+
+macOS and Linux:
+
+```bash
+cd day-8-enterprise-integration-patterns-with-camel/session-2-aggregation-dynamic-routing-and-best-practices/starter
+./mvnw -q -DskipTests verify
+```
+
+Windows:
+
+```powershell
+cd day-8-enterprise-integration-patterns-with-camel\session-2-aggregation-dynamic-routing-and-best-practices\starter
+.\mvnw.cmd -q -DskipTests verify
+```
+
+It prints nothing when it succeeds; a few minutes on a first run. Then delete the `target` folders it made, or
+leave them: every session is worked in a copy of its starter, so they do no harm.
+
 ## Step 9 · The same check from your IDE
 
 1. Open the `setup` folder in your IDE (**File → Open**, choose the `setup` folder) and wait until it has
