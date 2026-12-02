@@ -851,6 +851,53 @@
                   }
                 }
               ]
+            },
+            {
+              "name": "Replace a product that does not exist: 404",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{catalogUrl}}/api/products/no-such-product",
+                  "host": [
+                    "{{catalogUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "no-such-product"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Nobody\",\n  \"description\": null,\n  \"brand\": \"Hearth\",\n  \"categoryKey\": \"home\",\n  \"status\": \"DRAFT\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 404', () => pm.response.to.have.status(404));",
+                      "pm.test('is a problem document of type not-found', () => {",
+                      "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                      "  pm.expect(pm.response.json().type).to.eql('https://api.shopcentral.example/problems/not-found');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
             }
           ]
         },

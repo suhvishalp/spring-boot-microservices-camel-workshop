@@ -57,3 +57,9 @@ Content-Type: application/json
 
 ### A page size that is not allowed: 400
 GET {{host}}/api/products?size=0
+
+### Replace a product that does not exist: 404, PUT does not create
+PUT {{host}}/api/products/no-such-product
+Content-Type: application/json
+
+{"name": "Nobody", "description": null, "brand": "Hearth", "categoryKey": "home", "status": "DRAFT"}

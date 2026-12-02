@@ -86,7 +86,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return validation(errors, exception, request);
     }
 
-    /** A constraint on a request parameter failed ({@code size=0}). */
+    // A constraint on a request parameter failed (size=0).
     @Override
     protected ResponseEntity<Object> handleHandlerMethodValidationException(
             HandlerMethodValidationException exception, HttpHeaders headers, HttpStatusCode status,
@@ -99,6 +99,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return validation(errors, exception, request);
     }
 
+    // The body is missing or cannot be parsed. The parser's own words stay in the log.
     @Override
     protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException exception,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
