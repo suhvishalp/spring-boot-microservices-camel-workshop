@@ -1400,8 +1400,9 @@ A Spring Data repository is an interface; the implementation is generated at sta
 
 Open `infrastructure/ProductJpaRepository.java`. It already extends `JpaRepository<ProductEntity, Long>`, and
 it has seven placeholder methods with a body that throws, so that today's tests compile. **A step turns a
-placeholder into a query by deleting the word `default` and the body.** What is left is a declaration ending
-in a semicolon, and Spring Data writes the query for it.
+placeholder into a query by deleting the word `default` and the body.** Delete the step's `// TODO(lab-…)`
+comment above it too. What is left is a declaration ending in a semicolon, and Spring Data writes the query
+for it.
 
 1. **`TODO(lab-3.1)` Make it a repository.** Delete the line `@NoRepositoryBean …` above the interface, and
    its import. That annotation told Spring Data to skip the interface; it was there because, until Lab 1,
@@ -1838,7 +1839,7 @@ side is lazy already. Cascade and orphan removal make the variants live and die 
    look at `addVariant` a few lines below: it sets both sides.
 
 4. **`TODO(lab-5.4)` Two queries through the relationship.** In `ProductJpaRepository.java`, replace the last
-   two placeholders:
+   two placeholders, and the `TODO(lab-5.4)` comment above them:
 
    ```java
        /** Through the relationship: from the variant with this SKU to its product. */

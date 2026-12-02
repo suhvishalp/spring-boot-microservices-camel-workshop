@@ -1625,7 +1625,8 @@ Run the collection without Postman's window, as a pipeline would. With Node.js i
 npx newman run postman/ShopCentral.postman_collection.json -e postman/ShopCentral-local.postman_environment.json
 ```
 
-It ends with a table: 20 requests, 30 assertions, 0 failed. Add `--env-var baseUrl=http://localhost:18080`
+It ends with a table: 21 requests, 32 assertions, 0 failed, with the request you exported in step 4
+(20 and 30 without it). Add `--env-var baseUrl=http://localhost:18080`
 if your port differs, and `--folder Products` to run one folder.
 
 ### In the real world
