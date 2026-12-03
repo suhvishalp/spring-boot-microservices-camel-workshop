@@ -1,0 +1,402 @@
+public class Order {
+
+    private int orderNumber;
+    private Data orderDate;
+    private String customerId;
+    private String customerEmail;
+    private String orderState;
+    ...
+    ...
+
+    public Order(.., ,.., ..., ......){
+        //initialize the order instance 
+    }
+
+    //setter 
+
+    //getter 
+
+    //toString 
+
+    //equals
+
+    //hashcode
+}
+
+public Record Order(int id, String status, double total, List<Items> items .....){}
+
+Order order = new Order(101, "ssss", 900.00)
+
+
+
+Spring Framework
+---------------------------
+    -  open-source java application framework 
+    - provides infrastructure for developing enterprise applications 
+    -** simplifies the development by simplifying object creation, dependencies, manage lifecyle of objects, 
+        and providing common infrastructure concerns, 
+
+    -** IoC - inversion of control 
+            - delegates / transfers the responsibility of creating and managing objects to the 
+                    "Spring Container" 
+
+    --** Spring Container 
+            - responsible to create the objects based on the "Bean Definitions", manage the lifecycle of the objects 
+
+
+            - Two types of containers 
+
+                a. BeanFactory 
+                    - fundamental IoC container that provides basic functionality of bean creation, 
+                            DI, and bean retrieval. 
+
+                b. ApplicationContext
+                    - additional enterprise features 
+                    - implementation classes :
+                        - ClassPathXmlApplicationContext
+                        - AnnotationConfigApplicationContext
+                        - AnnotationConfigWebApplicationContext
+                        - ConfigurableApplicationContext
+
+    --**Dependency Injection (DI) 
+        - provides the required dependencies to an object 
+
+    --** Spring Bean 
+            - is an object that is instantiated, configured, and managed by Spring Container
+
+    --** Bean Definition (Bean Configuration)
+            - define which objects? how the objects should be initialized?, how many instances? 
+                    when the creation? life cycle ? scope? 
+
+                a. using xml configuration 
+
+                b. using java configuration (@Bean)
+                    -  whenever you have any explicit bean registration, write explicit logic yourself to define        
+                        how the object should be created, whenever there are third party classes which needs to be registered as spring beans,
+
+
+                        @Configuration 
+                        public class MyConfiguration {
+
+                            @Bean
+                            public ProductService productService(){
+                                //logic to construct the object of productservice
+                            }
+
+                            //
+
+                            //
+
+                            //
+
+                            //
+
+                            //
+
+                        }
+
+                c. using annotations (streotype annotations)
+                        - spring to determine how to create the objects, 
+                            - automatic discovery through component scanning, 
+                            - your own classes needs to registered as spring beans 
+                            - standard object creation
+
+                        - @Component 
+                            - use for general-purpose spring managed components that do not belong to specific architectural layers
+
+                        - @Service 
+                            - use for classes responsible for business logic 
+
+                        - @Repository 
+                            - use for classes reponsible for database interactions 
+
+                        - @Controller 
+                            - use for classes that handle web requests, typically MVC Applications
+
+
+
+        Spring Framework 
+            - Spring Core 
+                - provides IoC, DI, bean lifecyle management
+            - Spring Context 
+                - application configuration, event publishing, resource loading, etc. 
+            - Spring MVC 
+                - provides servlet based framework for building web applications and REST APIs
+            - Spring AOP 
+                - helps to separate cross-cutting concern i.e. logging, auditing, security from business logic
+            - Spring Boot
+                - helps with auto-configuration and starters
+            - Spring Data
+                - simplifies the database interactions, abstracts jdbc, integrate with ORM i.e. hibernate, etc.
+                - Spring Data JPA 
+                - Spring Data MongoDB
+            - Spring Cloud 
+                - Spring Cloud Config
+                - Spring Cloud Gateway
+                - Spring Cloud OpenFeign
+                - Spring Cloud Netflix
+            - Spring Security 
+
+
+
+
+
+
+
+
+
+
+
+
+    language                library                 framework 
+
+    Java                    java.util               Spring Framework 
+                            java.sql 
+                            java.io 
+                            ...
+                            Jackson
+
+    javascript 
+    c#
+    python
+
+    [programming        [simplifies the tasks           [stadardize the development]    
+     capabilities]   i.e. provides classes, 
+                        functions to reuse]
+    
+
+
+
+            @Component 
+            public class DatabaseInitializer{
+
+                @PostConstruct
+                public void initialize(){
+                    //logic to insert some records in to the database 
+                    //read a csv file and insert the records into the database
+                }
+            }
+
+            @Component 
+            @DependsOn("DatabaseInitializer")
+            public class CartService {
+
+                //...
+                public CartService(){
+
+                }
+            }
+
+
+    - Spring Boot 
+        - Starters : pre-configured Dependency discriptors that bundle all related / common libraries 
+
+
+Starter Name	                Purpose
+spring-boot-starter	            Core starter including auto-configuration, logging, and YAML support.
+spring-boot-starter-web	        Builds RESTful and MVC web apps using Spring MVC and embedded Tomcat (replaced by spring-boot-starter-webmvc in newer versions).
+spring-boot-starter-webflux	    Builds reactive, non-blocking web applications using Spring WebFlux and Netty.
+spring-boot-starter-web-services	Builds SOAP-based web services (replaced by spring-boot-starter-webservices in newer versions).
+spring-boot-starter-thymeleaf	Renders server-side HTML views using the Thymeleaf template engine.
+spring-boot-starter-validation	Adds Java Bean Validation using Hibernate Validator.
+
+@ConfigurationPropertiesScan
+    - it automatically registeres the configuration properties as spring beans 
+
+
+
+
+Spring Data JPA
+------------------------------
+
+        - JDBC 
+            - low level api, allows your java application to  interact with the database directly using SQL 
+            - manually write the sql queries, obtain db connections, bind the query params, execute the query, manage the   db transctions and resources  etc. 
+
+        - JPA - Jakarta persistence API 
+            - define standards / specifications i.e set of interfaces, rules to implement orm in java. 
+            - high-level specification, that allows java applications to intereact with db using ORM 
+
+        - ORM - Object Relational Mapping 
+            - maps java objects to records in RDBS databases  
+
+        - ORM Frameworks (ORM Framework that implements JPA Standards)
+            - Hibernate 
+            - EclipseLink 
+            - Apache OpenJpa 
+            - ...
+
+        - Spring Data JPA 
+            - simplifies the implementation of JPA based data access layer 
+            - provides "Repository pattern" - which automatically provides repository implementation, generae queries from method name, 
+                handles common crud operations 
+
+                            Repository<T, ID>
+                                |
+                                |
+                                |
+                                |
+                                |
+                            CrudRepository<T, ID>
+                                |
+                                |- <S extends T> S save(S entity)
+                                |- Optional<T> findById(ID id)
+                                |- boolean existsById(ID id)
+                                |- Iterable<T> findAll()
+                                |- 	long count()
+                                |
+                            PagingAndSortingRepository<T ID>
+                                |
+                                |
+                                |
+                            JpaRepository<T,ID>    
+
+
+
+        ** Spring automatically creates Proxy object implementing your repository interface 
+
+
+
+
+
+            class Employee {
+
+                Department department; 
+            };
+
+            class Department {}
+
+
+            class Variants {
+                Long id 
+                String sku 
+                Doble price;
+            }
+
+            enum ProductStatus {
+                DRAFT, PUBLISHED, ARCHIVED 
+            }
+
+            @Entity
+            class Product {
+                @Id 
+                long id
+
+                String name
+                String descption 
+                String key 
+                String imageUrl
+
+                ProductStatus status;
+
+                @OneToMany(fetch= FetchType.LAZY)
+                List<Variant> variant
+
+                public Product(){
+
+                }
+            }
+
+            entityManager.findByid(tshirtId)
+
+            Product tshirt = new Product();             Table (products)
+                                                        PK
+                                                        id      name       key     descriptioñ    imageUrl
+                                                        101     tshirt      xx      xx            xx
+
+                                                        Tables (variant)
+                                                        PK                  FK
+                                                        vid   sku   price   productId
+                                                        1       01          101
+                                                        2       02          101
+                                                        3       03          101
+
+                                                        ProductVariant 
+                                                        vid         productId
+                                                        1           101
+                                                        2           101
+                                                        3           101
+
+            Object Oriented Model                           RDBMS 
+            Class                                           Table
+            Object                                          Record (row/s)
+            Attribute                                       column
+            Object identifier                               PK 
+            object association                              FK / join table 
+            collection of objects                           related records 
+
+
+
+
+
+            JPA Concepts 
+            -----------------------
+
+            Entity      - an object managed by entity manager 
+                        - entity class maps to  database table 
+
+            EntityManager 
+                - JPA interface used to interact with entities and manage their persistence lifecycle 
+
+            Persistence Context 
+                - configuration, collection of managed entity instances, whose identity, state, and changes are tracked 
+                    by the configured "JPA Provider"
+
+            Persistence Unit 
+                - logical configuration that defines a group of entities and the configuration required to manage their persistence 
+                    - typically defines 
+                        - which "JPA Provider" ? 
+                        - which database ? 
+                        - username, password 
+                        - provider specific properties 
+
+            Entity LifeCycle 
+            -----------------
+
+            Product tshirt = new Product(); 
+            entityManager.persist(tshirt);              //inserts the records in the db
+            tshirt.setName('change the name')
+
+            entityManager.remove(tshirt)
+
+                                    persist()
+                    NEW         ---------------------> MANAGED  --------------------------> REMOVED             
+                (not managed)                       (entity tracked by jpa)                (marked for deletion)
+                                                            |
+                                                            |
+                                                            | (detach(), clear(), close())
+                                                            |
+                                                         DETACHED 
+                                                    (no longer tracked by jpa)
+
+                @Embeddable
+                class Address {
+                    city, country, state, pin, addresline1, 
+                }
+                
+                @Entity
+                class Customer {
+                    name, custid, 
+                    
+                    Address add; 
+
+                }
+
+                @Entity 
+                Class Supplier {
+
+                    
+                    Address add;
+
+                }
+
+
+                @GeneratedValue(strategy = GenerationType.IDENTITY)
+                    -  IDENTITY     : DBs auto-increment column 
+                    -  SEQUENCE     : database sequence 
+                    - TABLE         : Uses a separate db table to generate identifiers
+                    - AUTO          : JPA provides decides the suitable strategy 
+
+
+                @Transient
+                    - feilds that should not be persisted in the db 
