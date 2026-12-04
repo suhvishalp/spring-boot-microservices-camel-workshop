@@ -400,3 +400,176 @@ Spring Data JPA
 
                 @Transient
                     - feilds that should not be persisted in the db 
+
+
+    class Employee {                                class Project {
+
+          @OneToMany
+          List<Project> projects;
+
+    }                                                }
+
+
+    Employee Table                              Project Table
+    PK                                          PK
+    empid   empname ......                      projectId  projectTitle
+    1                                          101
+                                                102
+                                                103
+
+    employee_project
+    empId   projectId
+    1       101
+    1       102
+    1       103
+
+
+
+    class Employee {                                class Project {
+
+        long id;                                        long id;
+
+        @OneToOne(mappedBy="employee")
+        Project project;                                Employee employee;
+
+    }                                                }
+
+
+
+    Employee Table                              Project Table
+    PK                   FK                     PK                            FK
+    empid   empname ..   profileId              projectId  projectTitle        employeeid
+
+
+
+        A                                                   B
+
+       class Employee {                                class Project {
+
+              @OneToMany(mappedBy="emp")
+              List<Project> projects;                       @ManyToOne()
+                                                            Employee emp;
+        }                                                }
+
+
+        Employee Table                              Project Table
+        PK                                          PK                              FK
+        empid   empname ......                      projectId  projectTitle         empId
+
+
+
+
+
+       class ProductEntity{                         class VariantEntity {
+
+            @OneToMany(mappedBy="product")                  @ManyToOne
+            List<VariantEntity> variants;                   ProductEntity product;
+
+        }                                           }
+
+
+        ProductEntity table                     VariantEntity Table
+        ---------------------                   --------------------
+                                                                            FK
+                                                varId   sku    price        productId
+
+
+
+
+
+    Default Strategies
+    ------------------------
+     @OneToMany                   join table
+     @ManyToMany                  join table
+
+     @ManyToOne                   join column
+     @OneToOne                    join column
+
+
+
+
+        @OneToOne               @OneToOne
+        @OneToMany              @ManyToOne
+        @ManyToOne              @OneToMany
+        @ManyToMany             @ManyToMany
+
+
+
+        class Employee{                                 class EmployeeProfile {
+
+
+            @OneToOne(mappedBy="employee")              @OneToOne
+            EmployeeProfile profile                     Employee employee;
+
+            }                                       }
+
+
+        employeetable                               profileTable
+                                                                                FK
+        empId name salary                           profileId   address phone   empId
+
+
+
+
+    --------------------------------
+
+    class Employee {
+
+        long id;
+        String name;
+
+        @ManyToMany
+                @JoinTable(
+                    name="Employee_Project",
+                    joinColumns=@JoinColumn("empID"),
+                    inverseColumn=@JoinColumn("projId")
+                )
+        List<Project> projects;
+    }
+
+
+    class Project {
+
+        long id;
+        String projectName;
+
+
+
+    }
+
+
+        1. Employee table                       2. Project table
+            id                                      id
+            101 xxxxx xxxx                          1001 xx xx xx
+
+        3. Employee_Project Table
+
+                empID     projID
+                101             1001
+
+
+
+
+
+
+
+
+
+# Tables in a database
+docker exec -it sbmc-mysql-1 mysql -ushopcentral -pshopcentral catalog -e "SHOW TABLES;"
+
+# Columns of a table
+docker exec -it sbmc-mysql-1 mysql -ushopcentral -pshopcentral catalog -e "DESCRIBE product;"
+
+# Rows of a table (with column headers)
+docker exec -it sbmc-mysql-1 mysql -ushopcentral -pshopcentral catalog -e "SELECT * FROM product;"
+
+
+
+
+
+
+
+
+
+
