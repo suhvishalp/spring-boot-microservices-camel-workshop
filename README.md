@@ -10,18 +10,20 @@ enterprise integration patterns.
 ## Schedule
 
 09:00 to 14:00 each day, two sessions and three breaks of 15 minutes. The full plan, with every lab and its
-minutes, is in [PLAN.md](PLAN.md).
+minutes, is in [PLAN.md](PLAN.md). Each session links to its guide and to its **explainer**: one page with
+what runs, the key flow, what each lab changes and the classes and methods each step touches. The explainers
+open in the browser; no download needed.
 
 | Day | Session 1 | Session 2 |
 |---|---|---|
-| 1 | The plain-Java backend and the Spring container | Spring Boot: starters, auto-configuration and configuration |
-| 2 | REST APIs with Spring MVC | Spring Data JPA on MySQL |
-| 3 | Relationships and Actuator | Transactions and REST clients |
-| 4 | Microservices architecture, applied | Service discovery with Eureka, load balancing and Feign |
-| 5 | Fault tolerance with Resilience4j | Spring Cloud Config |
-| 6 | Spring Cloud Gateway | The edge and the whole system |
-| 7 | Getting started with Apache Camel | Messaging with Camel: ActiveMQ, Kafka and HTTP |
-| 8 | Routing and transformation patterns | Aggregation, dynamic routing and best practices |
+| 1 | [The plain-Java backend and the Spring container](day-1-spring-core-and-spring-boot/session-1-the-plain-java-backend-and-the-spring-container/README.md) · [explainer](https://suhvishalp.github.io/spring-boot-microservices-camel-workshop/day-1-spring-core-and-spring-boot/session-1-the-plain-java-backend-and-the-spring-container/session-explainer.html) | [Spring Boot: starters, auto-configuration and configuration](day-1-spring-core-and-spring-boot/session-2-spring-boot-starters-auto-configuration-and-configuration/README.md) · [explainer](https://suhvishalp.github.io/spring-boot-microservices-camel-workshop/day-1-spring-core-and-spring-boot/session-2-spring-boot-starters-auto-configuration-and-configuration/session-explainer.html) |
+| 2 | [REST APIs with Spring MVC](day-2-rest-apis-and-spring-data-jpa/session-1-rest-apis-with-spring-mvc/README.md) · [explainer](https://suhvishalp.github.io/spring-boot-microservices-camel-workshop/day-2-rest-apis-and-spring-data-jpa/session-1-rest-apis-with-spring-mvc/session-explainer.html) | [Spring Data JPA on MySQL](day-2-rest-apis-and-spring-data-jpa/session-2-spring-data-jpa-on-mysql/README.md) · [explainer](https://suhvishalp.github.io/spring-boot-microservices-camel-workshop/day-2-rest-apis-and-spring-data-jpa/session-2-spring-data-jpa-on-mysql/session-explainer.html) |
+| 3 | [Relationships and Actuator](day-3-relationships-actuator-transactions-and-rest-clients/session-1-relationships-and-actuator/README.md) · [explainer](https://suhvishalp.github.io/spring-boot-microservices-camel-workshop/day-3-relationships-actuator-transactions-and-rest-clients/session-1-relationships-and-actuator/session-explainer.html) | [Transactions and REST clients](day-3-relationships-actuator-transactions-and-rest-clients/session-2-transactions-and-rest-clients/README.md) · [explainer](https://suhvishalp.github.io/spring-boot-microservices-camel-workshop/day-3-relationships-actuator-transactions-and-rest-clients/session-2-transactions-and-rest-clients/session-explainer.html) |
+| 4 | [Microservices architecture, applied](day-4-microservices-architecture-and-service-discovery/session-1-microservices-architecture-applied/README.md) · [explainer](https://suhvishalp.github.io/spring-boot-microservices-camel-workshop/day-4-microservices-architecture-and-service-discovery/session-1-microservices-architecture-applied/session-explainer.html) | [Service discovery with Eureka, load balancing and Feign](day-4-microservices-architecture-and-service-discovery/session-2-service-discovery-with-eureka-load-balancing-and-feign/README.md) · [explainer](https://suhvishalp.github.io/spring-boot-microservices-camel-workshop/day-4-microservices-architecture-and-service-discovery/session-2-service-discovery-with-eureka-load-balancing-and-feign/session-explainer.html) |
+| 5 | [Fault tolerance with Resilience4j](day-5-resilience-and-central-configuration/session-1-fault-tolerance-with-resilience4j/README.md) · [explainer](https://suhvishalp.github.io/spring-boot-microservices-camel-workshop/day-5-resilience-and-central-configuration/session-1-fault-tolerance-with-resilience4j/session-explainer.html) | [Spring Cloud Config](day-5-resilience-and-central-configuration/session-2-spring-cloud-config/README.md) · [explainer](https://suhvishalp.github.io/spring-boot-microservices-camel-workshop/day-5-resilience-and-central-configuration/session-2-spring-cloud-config/session-explainer.html) |
+| 6 | [Spring Cloud Gateway](day-6-the-api-gateway-and-the-system-end-to-end/session-1-spring-cloud-gateway/README.md) · [explainer](https://suhvishalp.github.io/spring-boot-microservices-camel-workshop/day-6-the-api-gateway-and-the-system-end-to-end/session-1-spring-cloud-gateway/session-explainer.html) | [The edge and the whole system](day-6-the-api-gateway-and-the-system-end-to-end/session-2-the-edge-and-the-whole-system/README.md) · [explainer](https://suhvishalp.github.io/spring-boot-microservices-camel-workshop/day-6-the-api-gateway-and-the-system-end-to-end/session-2-the-edge-and-the-whole-system/session-explainer.html) |
+| 7 | [Getting started with Apache Camel](day-7-apache-camel-routes-files-and-messaging/session-1-getting-started-with-apache-camel/README.md) · [explainer](https://suhvishalp.github.io/spring-boot-microservices-camel-workshop/day-7-apache-camel-routes-files-and-messaging/session-1-getting-started-with-apache-camel/session-explainer.html) | [Messaging with Camel: ActiveMQ, Kafka and HTTP](day-7-apache-camel-routes-files-and-messaging/session-2-messaging-with-camel-activemq-kafka-and-http/README.md) · [explainer](https://suhvishalp.github.io/spring-boot-microservices-camel-workshop/day-7-apache-camel-routes-files-and-messaging/session-2-messaging-with-camel-activemq-kafka-and-http/session-explainer.html) |
+| 8 | [Routing and transformation patterns](day-8-enterprise-integration-patterns-with-camel/session-1-routing-and-transformation-patterns/README.md) · [explainer](https://suhvishalp.github.io/spring-boot-microservices-camel-workshop/day-8-enterprise-integration-patterns-with-camel/session-1-routing-and-transformation-patterns/session-explainer.html) | [Aggregation, dynamic routing and best practices](day-8-enterprise-integration-patterns-with-camel/session-2-aggregation-dynamic-routing-and-best-practices/README.md) · [explainer](https://suhvishalp.github.io/spring-boot-microservices-camel-workshop/day-8-enterprise-integration-patterns-with-camel/session-2-aggregation-dynamic-routing-and-best-practices/session-explainer.html) |
 
 ## What you need
 
@@ -43,6 +45,7 @@ Each session has its own folder with a guide and a starter project:
 day-1-spring-core-and-spring-boot/
   session-1-…/
     README.md     study notes, then the labs step by step
+    session-explainer.html   the session on one page (also linked in the schedule above)
     starter/      the project you open for this session
 ```
 
